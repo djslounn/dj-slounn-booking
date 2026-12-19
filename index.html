@@ -70,10 +70,7 @@
     .pill.tel svg { color: #93c5fd; }
     .pill.wa svg { color: #4ade80; }
 
-    .lang-bar {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      margin-top: 14px;
-    }
+    .lang-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
     .lang-chip {
       padding: 10px 8px; border-radius: 12px; font-weight: 700; font-size: 0.88rem;
       background: var(--card-2); border: 1px solid var(--border); color: var(--muted);
@@ -174,13 +171,20 @@
     .status-chip.pending { background: var(--yellow-bg); color: var(--yellow); border: 1px solid var(--yellow-border); }
     .status-chip.booked { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
 
-    .form-group { margin-bottom: 12px; }
-    label { display: block; font-size: 0.83rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
-    input {
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .form-row-2 { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 11px; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    input, select {
       width: 100%; background: var(--card-2); border: 1px solid var(--border);
-      color: var(--text); border-radius: 12px; padding: 11px 12px; font-size: 0.93rem;
+      color: var(--text); border-radius: 12px; padding: 10px 12px; font-size: 0.92rem;
     }
-    input:disabled { opacity: 0.4; cursor: not-allowed; }
+    input:focus, select:focus { outline: none; border-color: var(--mauve-bright); }
+    input:disabled, select:disabled { opacity: 0.4; cursor: not-allowed; }
+    .other-place-box {
+      margin-top: 8px; padding: 10px; border-radius: 12px;
+      background: rgba(139, 92, 246, 0.10); border: 1px dashed rgba(196, 181, 253, 0.55);
+    }
     .btn-row { display: flex; flex-direction: column; gap: 9px; margin-top: 6px; }
 
     .admin-date-box {
@@ -294,7 +298,7 @@
         <div id="calendarDays" class="days"></div>
         <div class="legend">
           <span><i class="dot free"></i> <span id="legFree">Libre</span></span>
-          <span><i class="dot pending"></i> <span id="legPending">En attente</span></span>
+          <span id="legPendingWrap" style="display:none;"><i class="dot pending"></i> <span id="legPending">En attente</span></span>
           <span><i class="dot booked"></i> <span id="legBooked">Réservé</span></span>
         </div>
         <div id="syncStatus" class="sync-pill"><span class="pulse"></span><span id="syncText">En direct • 0</span></div>
@@ -316,14 +320,47 @@
               <label for="clientName" id="lblName">Nom</label>
               <input id="clientName" type="text" placeholder="Ahmed, Meryem..." required />
             </div>
-            <div class="form-group">
-              <label for="clientPlace" id="lblPlace">Lieu</label>
-              <input id="clientPlace" type="text" placeholder="Ksar Hellal, Moknine, Ksiba..." required />
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="startTime" id="lblTime">Heure de début</label>
+                <input id="startTime" type="time" value="21:00" required />
+              </div>
+              <div class="form-group">
+                <label for="eventType" id="lblEventType">Type d'Event</label>
+                <select id="eventType" required>
+                  <option value="Mariage">Mariage</option>
+                  <option value="Fiançailles / Outia">Fiançailles / Outia</option>
+                  <option value="Anniversaire">Anniversaire</option>
+                  <option value="Soirée / Club">Soirée / Club</option>
+                  <option value="Festival / Gala">Festival / Gala</option>
+                  <option value="Autre">Autre</option>
+                </select>
+              </div>
             </div>
+
+            <div class="form-group">
+              <label for="placeSelect" id="lblPlace">Lieu</label>
+              <select id="placeSelect" required>
+                <option value="Lamta">Lamta</option>
+                <option value="Sayada">Sayada</option>
+                <option value="Bouhjar">Bouhjar</option>
+                <option value="Kasr Hlel">Kasr Hlel</option>
+                <option value="Moknin">Moknin</option>
+                <option value="Ksiba">Ksiba</option>
+                <option value="OTHER">Autre Place</option>
+              </select>
+              <div id="otherPlaceBox" class="other-place-box" style="display:none;">
+                <label for="otherPlaceInput" id="lblOtherPlace">Autre Place</label>
+                <input id="otherPlaceInput" type="text" placeholder="Sousse, Monastir, Mahdia..." />
+              </div>
+            </div>
+
             <div class="form-group">
               <label for="clientContact" id="lblContact">Téléphone ou Instagram</label>
               <input id="clientContact" type="text" placeholder="+216 ... / @pseudo" required />
             </div>
+
             <div class="btn-row">
               <button type="submit" class="btn-primary" id="submitBtn">Demander cette date</button>
               <button type="button" class="btn-outline" id="waQuickBtn">Envoyer via WhatsApp</button>
@@ -374,6 +411,13 @@
     const WHATSAPP_NUMBER = "21695892454";
     const HEADERS = { "apikey": SUPABASE_KEY, "Content-Type": "application/json" };
 
+    const PLACES = ["Lamta", "Sayada", "Bouhjar", "Kasr Hlel", "Moknin", "Ksiba"];
+    const EVENTS = {
+      fr: ["Mariage", "Fiançailles / Outia", "Anniversaire", "Soirée BAC / Club", "Festival / Gala", "Autre"],
+      en: ["Wedding", "Engagement / Outia", "Birthday", "BAC Party / Club", "Festival / Gala", "Other"],
+      ar: ["عرس / زفاف", "خطوبة / وطية", "عيد ميلاد", "سهرة  / كلوب", "مهرجان / حفل", "أخرى"]
+    };
+
     const I18N = {
       fr: {
         dir: "ltr", locale: "fr-FR",
@@ -384,10 +428,13 @@
         free: "Libre", pending: "En attente", booked: "Réservé",
         bookedMsg: "Cette journée est réservée. Impossible de réserver ou d'écrire.",
         lblName: "Nom", phName: "Ahmed, Meryem...",
-        lblPlace: "Lieu", phPlace: "Ksar Hellal, Moknine, Ksiba...",
+        lblTime: "Heure de début", lblEventType: "Type d'Event",
+        lblPlace: "Lieu", otherPlaceOption: "Autre Place",
+        lblOtherPlace: "Autre Place (écrivez votre lieu)", phOtherPlace: "Sousse, Monastir, Mahdia...",
         lblContact: "Téléphone ou Instagram", phContact: "+216 ... / @pseudo",
         submit: "Demander cette date", sending: "Envoi...", waBtn: "Envoyer via WhatsApp",
         sentOk: "Demande envoyée !", sentErr: "Erreur d'envoi. Utilisez WhatsApp.",
+        needOtherPlace: "Veuillez écrire votre lieu dans Autre Place.",
         adminTitle: "Tableau Admin", bookDate: "Marquer Réservé", pendingDate: "Marquer En attente", freeDate: "Libérer (Libre)",
         confirmFree: "Supprimer toutes les réservations de cette date ?",
         confirmDel: "Supprimer cette demande ?",
@@ -396,8 +443,9 @@
         loginTitle: "Connexion Admin", lblPass: "Mot de passe", wrongPass: "Mot de passe incorrect",
         cancel: "Annuler", login: "Connexion",
         synced: "En direct", syncErr: "Erreur de synchro", actionErr: "Vérifiez les droits SQL.",
-        placeLbl: "Lieu", nameLbl: "Nom", contactLbl: "Contact",
-        waMsg: (date, name, place, contact) => `Salam DJ SLOUNN ! Réservation pour le ${date}.\nNom : ${name}\nLieu : ${place}\nContact : ${contact}`
+        detailsLbl: "Détails", nameLbl: "Nom", contactLbl: "Contact",
+        waMsg: (date, time, type, place, name, contact) =>
+          `Salam DJ SLOUNN ! Réservation pour le ${date}.\nHeure : ${time}\nEvent : ${type}\nLieu : ${place}\nNom : ${name}\nContact : ${contact}`
       },
       en: {
         dir: "ltr", locale: "en-US",
@@ -408,10 +456,13 @@
         free: "Free", pending: "Pending", booked: "Booked",
         bookedMsg: "This day is booked. Booking and typing are disabled.",
         lblName: "Name", phName: "Ahmed, Meryem...",
-        lblPlace: "Place", phPlace: "Ksar Hellal, Moknine, Ksiba...",
+        lblTime: "Start Time", lblEventType: "Event Type",
+        lblPlace: "Place", otherPlaceOption: "Other Place",
+        lblOtherPlace: "Other Place (type your location)", phOtherPlace: "Sousse, Monastir, Mahdia...",
         lblContact: "Phone or Instagram", phContact: "+216 ... / @username",
         submit: "Request This Date", sending: "Sending...", waBtn: "Send via WhatsApp",
         sentOk: "Request sent!", sentErr: "Error saving. Try WhatsApp.",
+        needOtherPlace: "Please type your location in Other Place.",
         adminTitle: "Admin Dashboard", bookDate: "Mark Booked", pendingDate: "Mark Pending", freeDate: "Set Free",
         confirmFree: "Remove all bookings on this date?",
         confirmDel: "Delete this request?",
@@ -420,8 +471,9 @@
         loginTitle: "Admin Login", lblPass: "Password", wrongPass: "Incorrect password",
         cancel: "Cancel", login: "Login",
         synced: "Live synced", syncErr: "Sync error", actionErr: "Check SQL policies.",
-        placeLbl: "Place", nameLbl: "Name", contactLbl: "Contact",
-        waMsg: (date, name, place, contact) => `Salam DJ SLOUNN! Booking for ${date}.\nName: ${name}\nPlace: ${place}\nContact: ${contact}`
+        detailsLbl: "Details", nameLbl: "Name", contactLbl: "Contact",
+        waMsg: (date, time, type, place, name, contact) =>
+          `Salam DJ SLOUNN! Booking for ${date}.\nTime: ${time}\nEvent: ${type}\nPlace: ${place}\nName: ${name}\nContact: ${contact}`
       },
       ar: {
         dir: "rtl", locale: "ar-TN",
@@ -432,10 +484,13 @@
         free: "متاح", pending: "قيد الانتظار", booked: "محجوز",
         bookedMsg: "هذا اليوم محجوز ولا يمكن الحجز أو الكتابة فيه.",
         lblName: "الاسم", phName: "أحمد، مريم...",
-        lblPlace: "المكان", phPlace: "قصر هلال، المكنين، قصيبة...",
+        lblTime: "وقت البداية", lblEventType: "نوع الحدث",
+        lblPlace: "المكان", otherPlaceOption: "مكان آخر",
+        lblOtherPlace: "مكان آخر (اكتب المكان)", phOtherPlace: "سوسة، المنستير، المهدية...",
         lblContact: "الهاتف أو إنستغرام", phContact: "+216 ... / @username",
         submit: "طلب هذا التاريخ", sending: "جاري الإرسال...", waBtn: "إرسال عبر واتساب",
         sentOk: "تم إرسال الطلب!", sentErr: "خطأ في الحفظ، جرّب واتساب.",
+        needOtherPlace: "يرجى كتابة المكان في خانة مكان آخر.",
         adminTitle: "لوحة الإدارة", bookDate: "تعيين كمحجوز", pendingDate: "تعيين قيد الانتظار", freeDate: "جعله متاحاً",
         confirmFree: "حذف جميع حجوزات هذا التاريخ؟",
         confirmDel: "حذف هذا الطلب؟",
@@ -444,8 +499,9 @@
         loginTitle: "دخول الإدارة", lblPass: "كلمة المرور", wrongPass: "كلمة المرور غير صحيحة",
         cancel: "إلغاء", login: "دخول",
         synced: "متصل مباشرة", syncErr: "خطأ في المزامنة", actionErr: "تحقق من صلاحيات SQL.",
-        placeLbl: "المكان", nameLbl: "الاسم", contactLbl: "التواصل",
-        waMsg: (date, name, place, contact) => `سلام DJ SLOUNN! طلب حجز ليوم ${date}.\nالاسم: ${name}\nالمكان: ${place}\nالتواصل: ${contact}`
+        detailsLbl: "التفاصيل", nameLbl: "الاسم", contactLbl: "التواصل",
+        waMsg: (date, time, type, place, name, contact) =>
+          `سلام DJ SLOUNN! طلب حجز ليوم ${date}.\nالوقت: ${time}\nالحدث: ${type}\nالمكان: ${place}\nالاسم: ${name}\nالتواصل: ${contact}`
       }
     };
 
@@ -466,7 +522,7 @@
     function getDateStatus(dateStr) {
       const matches = bookings.filter(b => b.event_date === dateStr);
       if (matches.some(b => b.status === "booked" || b.status === "approved")) return "booked";
-      if (matches.some(b => b.status === "pending")) return "pending";
+      if (isAdmin && matches.some(b => b.status === "pending")) return "pending";
       return "free";
     }
 
@@ -480,6 +536,35 @@
       const el = document.getElementById(id);
       el.textContent = msg;
       el.className = `toast show ${type}`;
+    }
+
+    function syncOtherPlaceUI() {
+      const isOther = document.getElementById("placeSelect").value === "OTHER";
+      const box = document.getElementById("otherPlaceBox");
+      const input = document.getElementById("otherPlaceInput");
+      box.style.display = isOther ? "block" : "none";
+      input.required = isOther;
+      if (isOther) setTimeout(() => input.focus(), 40);
+    }
+
+    function getResolvedPlace() {
+      const sel = document.getElementById("placeSelect").value;
+      if (sel === "OTHER") return document.getElementById("otherPlaceInput").value.trim();
+      return sel;
+    }
+
+    function rebuildSelects() {
+      const evSel = document.getElementById("eventType");
+      const prevEvIdx = Math.max(0, evSel.selectedIndex);
+      const evList = EVENTS[lang] || EVENTS.fr;
+      evSel.innerHTML = evList.map((ev, i) => `<option value="${ev}" ${i === prevEvIdx ? "selected" : ""}>${ev}</option>`).join("");
+
+      const plSel = document.getElementById("placeSelect");
+      const prevPl = plSel.value || PLACES[0];
+      plSel.innerHTML =
+        PLACES.map(p => `<option value="${p}" ${p === prevPl ? "selected" : ""}>${p}</option>`).join("") +
+        `<option value="OTHER" ${prevPl === "OTHER" ? "selected" : ""}>${t().otherPlaceOption}</option>`;
+      syncOtherPlaceUI();
     }
 
     function setLang(chosen) {
@@ -499,16 +584,22 @@
       document.getElementById("headerWaLink").lastChild.textContent = " " + tr.wa;
       document.getElementById("legFree").textContent = tr.free;
       document.getElementById("legPending").textContent = tr.pending;
+      document.getElementById("legPendingWrap").style.display = isAdmin ? "inline-flex" : "none";
       document.getElementById("legBooked").textContent = tr.booked;
 
       document.getElementById("lblName").textContent = tr.lblName;
       document.getElementById("clientName").placeholder = tr.phName;
+      document.getElementById("lblTime").textContent = tr.lblTime;
+      document.getElementById("lblEventType").textContent = tr.lblEventType;
       document.getElementById("lblPlace").textContent = tr.lblPlace;
-      document.getElementById("clientPlace").placeholder = tr.phPlace;
+      document.getElementById("lblOtherPlace").textContent = tr.lblOtherPlace;
+      document.getElementById("otherPlaceInput").placeholder = tr.phOtherPlace;
       document.getElementById("lblContact").textContent = tr.lblContact;
       document.getElementById("clientContact").placeholder = tr.phContact;
       document.getElementById("submitBtn").textContent = tr.submit;
       document.getElementById("waQuickBtn").textContent = tr.waBtn;
+
+      rebuildSelects();
 
       document.getElementById("adminTitle").textContent = tr.adminTitle;
       document.getElementById("adminBookDateBtn").textContent = tr.bookDate;
@@ -638,7 +729,7 @@
       const locked = status === "booked";
       document.getElementById("lockedBanner").textContent = t().bookedMsg;
       document.getElementById("lockedBanner").classList.toggle("show", locked);
-      ["clientName", "clientPlace", "clientContact", "submitBtn", "waQuickBtn"].forEach(id => {
+      ["clientName", "startTime", "eventType", "placeSelect", "otherPlaceInput", "clientContact", "submitBtn", "waQuickBtn"].forEach(id => {
         document.getElementById(id).disabled = locked;
       });
     }
@@ -661,7 +752,7 @@
           </div>
           <div class="req-meta">
             <div><strong>${t().nameLbl}:</strong> ${b.client_name}</div>
-            ${b.notes ? `<div><strong>${t().placeLbl}:</strong> ${b.notes}</div>` : ""}
+            ${b.notes ? `<div><strong>${t().detailsLbl}:</strong> ${b.notes}</div>` : ""}
             <div><strong>${t().contactLbl}:</strong> ${b.contact}</div>
           </div>
           <div class="req-actions">
@@ -687,24 +778,36 @@
       });
     }
 
+    document.getElementById("placeSelect").onchange = syncOtherPlaceUI;
     document.getElementById("prevMonthBtn").onclick = () => { current.setMonth(current.getMonth() - 1); renderCalendar(); };
     document.getElementById("nextMonthBtn").onclick = () => { current.setMonth(current.getMonth() + 1); renderCalendar(); };
 
     document.getElementById("bookingForm").onsubmit = async e => {
       e.preventDefault();
       if (getDateStatus(selectedDate) === "booked") return;
+      const place = getResolvedPlace();
+      if (!place) {
+        showToast("toast", t().needOtherPlace, "err");
+        document.getElementById("otherPlaceInput").focus();
+        return;
+      }
+      const startTime = document.getElementById("startTime").value || "21:00";
+      const eventType = document.getElementById("eventType").value;
+      const notes = `${eventType} | ${startTime} | ${place}`;
+
       const btn = document.getElementById("submitBtn");
       btn.disabled = true; btn.textContent = t().sending;
       try {
         await createBooking({
           event_date: selectedDate,
           client_name: document.getElementById("clientName").value.trim(),
-          notes: document.getElementById("clientPlace").value.trim(),
+          notes,
           contact: document.getElementById("clientContact").value.trim(),
           status: "pending"
         });
         showToast("toast", t().sentOk, "ok");
         e.target.reset();
+        syncOtherPlaceUI();
         await loadBookings();
       } catch (err) { console.error(err); showToast("toast", t().sentErr, "err"); }
       finally { btn.textContent = t().submit; updateSelectedPanel(); }
@@ -712,10 +815,13 @@
 
     document.getElementById("waQuickBtn").onclick = () => {
       if (getDateStatus(selectedDate) === "booked") return;
+      const place = getResolvedPlace() || "-";
       const msg = t().waMsg(
         selectedDate,
         document.getElementById("clientName").value.trim() || "-",
-        document.getElementById("clientPlace").value.trim() || "-",
+        document.getElementById("startTime").value || "21:00",
+        document.getElementById("eventType").value,
+        place,
         document.getElementById("clientContact").value.trim() || "-"
       );
       window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
