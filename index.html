@@ -109,4 +109,410 @@
     .panel-title { font-size: 1.2rem; margin-bottom: 4px; }
     .panel-sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 16px; }
     .form-group { margin-bottom: 14px; }
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-weight: 600
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    input, textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 0.92rem;
+    }
+    input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 84px; }
+    .btn-row { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+
+    .toast {
+      margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; display: none;
+    }
+    .toast.show { display: block; }
+    .toast.ok { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+    .toast.err { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+
+    /* Admin list */
+    .req-list { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; max-height: 430px; overflow-y: auto; }
+    .req-item {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+    }
+    .req-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .req-meta { font-size: 0.84rem; color: var(--muted); line-height: 1.4; }
+    .req-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .req-actions button { padding: 6px 10px; font-size: 0.78rem; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none;
+      align-items: center; justify-content: center; padding: 20px; z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 24px; width: 100%; max-width: 360px;
+    }
+    .modal h3 { margin-bottom: 12px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+    .sync-status { font-size: 0.75rem; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>DJ <span>SLO</span>UNN</h1>
+        <p>Live Availability & Booking Calendar</p>
+        <div class="contact-links">
+          <a class="pill" href="https://instagram.com/dj_slounn" target="_blank" rel="noopener">IG: @dj_slounn</a>
+          <a class="pill" href="tel:+21695892454">Tel: 95 892 454</a>
+          <a class="pill wa" href="https://wa.me/21695892454" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="modeBadge" class="badge visitor">Visitor View</span>
+        <button id="adminToggleBtn" class="btn-outline">Admin Login</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Calendar Card -->
+      <div class="card">
+        <div class="cal-header">
+          <h2 id="monthLabel">Month Year</h2>
+          <div class="cal-nav">
+            <button class="btn-outline" id="prevMonthBtn">&larr;</button>
+            <button class="btn-outline" id="nextMonthBtn">&rarr;</button>
+          </div>
+        </div>
+        <div class="weekdays">
+          <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+        </div>
+        <div id="calendarDays" class="days"></div>
+        <div class="legend">
+          <span><i class="dot free"></i> Free</span>
+          <span><i class="dot pending"></i> Pending Request</span>
+          <span><i class="dot booked"></i> Booked</span>
+        </div>
+        <div id="syncStatus" class="sync-status">Connecting to live calendar...</div>
+      </div>
+
+      <!-- Right Panel: Visitor Form OR Admin Dashboard -->
+      <div class="card">
+        <!-- Visitor View -->
+        <div id="visitorPanel">
+          <h2 class="panel-title" id="selectedDateLabel">Select a date</h2>
+          <div id="selectedDateStatus" class="panel-sub">Click any free date on the calendar</div>
+
+          <form id="bookingForm">
+            <div class="form-group">
+              <label for="clientName">Name or Venue</label>
+              <input id="clientName" type="text" placeholder="Club Mirage / John Doe" required />
+            </div>
+            <div class="form-group">
+              <label for="clientContact">Phone or Instagram</label>
+              <input id="clientContact" type="text" placeholder="+216 ... / @username" required />
+            </div>
+            <div class="form-group">
+              <label for="eventNotes">Event Details (time, location, vibe/style)</label>
+              <textarea id="eventNotes" placeholder="Private party, club set, Afro House / Commercial..."></textarea>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn-primary" id="submitBtn">Request This Date</button>
+              <button type="button" class="btn-wa" id="waQuickBtn">Send via WhatsApp</button>
+            </div>
+          </form>
+          <div id="toast" class="toast"></div>
+        </div>
+
+        <!-- Admin View -->
+        <div id="adminPanel" style="display:none;">
+          <h2 class="panel-title">Admin Dashboard</h2>
+          <p class="panel-sub">All live booking requests from Supabase</p>
+          <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <button class="btn-outline" id="refreshAdminBtn" style="flex:1;">Refresh Live Data</button>
+          </div>
+          <div id="adminReqList" class="req-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Password Modal -->
+  <div id="loginModal" class="modal-bg">
+    <div class="modal">
+      <h3>Admin Login</h3>
+      <div class="form-group">
+        <label for="adminPassInput">Password</label>
+        <input id="adminPassInput" type="password" placeholder="Enter admin password" />
+      </div>
+      <div id="loginErr" style="color:var(--red); font-size:0.82rem; display:none;">Incorrect password</div>
+      <div class="modal-actions">
+        <button class="btn-outline" id="cancelLoginBtn">Cancel</button>
+        <button class="btn-primary" id="confirmLoginBtn">Login</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== CONFIG ======
+    const SUPABASE_URL = "https://wujdygkcjkihqypubmid.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_vULbsSGONSSO8uXzlfI8CQ_mn35Lp5G";
+    const ADMIN_PASS = "3ASBALIK";
+    const WHATSAPP_NUMBER = "21695892454";
+
+    const HEADERS = {
+      "apikey": SUPABASE_KEY,
+      "Content-Type": "application/json"
+    };
+
+    // ====== STATE ======
+    let current = new Date();
+    current.setDate(1);
+    let selectedDate = formatDate(new Date());
+    let bookings = []; // loaded from Supabase
+    let isAdmin = false;
+
+    // ====== HELPERS ======
+    function formatDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function showToast(msg, type = "ok") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = `toast show ${type}`;
+    }
+
+    function getDateStatus(dateStr) {
+      const matches = bookings.filter(b => b.event_date === dateStr);
+      if (matches.some(b => b.status === "booked" || b.status === "approved")) return "booked";
+      if (matches.some(b => b.status === "pending")) return "pending";
+      return "free";
+    }
+
+    // ====== SUPABASE API ======
+    async function loadBookings() {
+      const syncEl = document.getElementById("syncStatus");
+      syncEl.textContent = "Syncing live calendar...";
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/bookings?select=*&order=event_date.asc,created_at.desc`, {
+          headers: HEADERS
+        });
+        if (!res.ok) throw new Error(await res.text());
+        bookings = await res.json();
+        syncEl.textContent = `Live synced • ${bookings.length} record(s)`;
+        renderCalendar();
+        updateSelectedPanel();
+        if (isAdmin) renderAdminList();
+      } catch (err) {
+        syncEl.textContent = "Sync error (check Supabase table/policies)";
+        console.error("Supabase load error:", err);
+      }
+    }
+
+    async function createBooking(payload) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/bookings`, {
+        method: "POST",
+        headers: { ...HEADERS, "Prefer": "return=representation" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+
+    async function updateBookingStatus(id, status) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/bookings?id=eq.${id}`, {
+        method: "PATCH",
+        headers: { ...HEADERS, "Prefer": "return=representation" },
+        body: JSON.stringify({ status })
+      });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+
+    // ====== RENDER CALENDAR ======
+    function renderCalendar() {
+      const daysEl = document.getElementById("calendarDays");
+      const labelEl = document.getElementById("monthLabel");
+      daysEl.innerHTML = "";
+
+      const year = current.getFullYear();
+      const month = current.getMonth();
+      labelEl.textContent = current.toLocaleString("en-US", { month: "long", year: "numeric" });
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement("div");
+        empty.className = "day empty";
+        daysEl.appendChild(empty);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const status = getDateStatus(dateStr);
+        const cell = document.createElement("div");
+        cell.className = `day ${status} ${dateStr === selectedDate ? "selected" : ""}`;
+        cell.innerHTML = `<div class="num">${d}</div><div class="status">${status}</div>`;
+        cell.onclick = () => {
+          selectedDate = dateStr;
+          renderCalendar();
+          updateSelectedPanel();
+        };
+        daysEl.appendChild(cell);
+      }
+    }
+
+    function updateSelectedPanel() {
+      const d = new Date(selectedDate + "T00:00:00");
+      document.getElementById("selectedDateLabel").textContent = d.toLocaleDateString("en-US", {
+        weekday: "short", month: "short", day: "numeric", year: "numeric"
+      });
+      const status = getDateStatus(selectedDate);
+      const statusEl = document.getElementById("selectedDateStatus");
+      const submitBtn = document.getElementById("submitBtn");
+
+      if (status === "booked") {
+        statusEl.textContent = "UNAVAILABLE (Already Booked)";
+        statusEl.style.color = "var(--red)";
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = "0.5";
+      } else if (status === "pending") {
+        statusEl.textContent = "PENDING REQUEST (You can still request)";
+        statusEl.style.color = "var(--yellow)";
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = "1";
+      } else {
+        statusEl.textContent = "AVAILABLE";
+        statusEl.style.color = "var(--green)";
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = "1";
+      }
+    }
+
+    function renderAdminList() {
+      const listEl = document.getElementById("adminReqList");
+      if (!bookings.length) {
+        listEl.innerHTML = `<p class="panel-sub">No booking requests yet.</p>`;
+        return;
+      }
+      listEl.innerHTML = "";
+      bookings.forEach(b => {
+        const div = document.createElement("div");
+        div.className = "req-item";
+        const badgeColor = b.status === "booked" ? "var(--red)" : b.status === "rejected" ? "var(--muted)" : "var(--yellow)";
+        div.innerHTML = `
+          <div class="req-top">
+            <strong>${b.event_date}</strong>
+            <span style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:${badgeColor};">${b.status}</span>
+          </div>
+          <div class="req-meta">
+            <div><strong>Name:</strong> ${b.client_name}</div>
+            <div><strong>Contact:</strong> ${b.contact}</div>
+            ${b.notes ? `<div><strong>Notes:</strong> ${b.notes}</div>` : ""}
+          </div>
+          <div class="req-actions">
+            <button class="btn-success" data-id="${b.id}" data-status="booked">Approve (Book)</button>
+            <button class="btn-danger" data-id="${b.id}" data-status="rejected">Reject</button>
+          </div>
+        `;
+        div.querySelectorAll("button").forEach(btn => {
+          btn.onclick = async () => {
+            try {
+              await updateBookingStatus(btn.dataset.id, btn.dataset.status);
+              await loadBookings();
+            } catch (e) {
+              alert("Update failed: " + e.message);
+            }
+          };
+        });
+        listEl.appendChild(div);
+      });
+    }
+
+    // ====== EVENTS ======
+    document.getElementById("prevMonthBtn").onclick = () => {
+      current.setMonth(current.getMonth() - 1);
+      renderCalendar();
+    };
+    document.getElementById("nextMonthBtn").onclick = () => {
+      current.setMonth(current.getMonth() + 1);
+      renderCalendar();
+    };
+
+    document.getElementById("bookingForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const client_name = document.getElementById("clientName").value.trim();
+      const contact = document.getElementById("clientContact").value.trim();
+      const notes = document.getElementById("eventNotes").value.trim();
+      const submitBtn = document.getElementById("submitBtn");
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sending...";
+      try {
+        await createBooking({
+          event_date: selectedDate,
+          client_name,
+          contact,
+          notes,
+          status: "pending"
+        });
+        showToast("Booking request sent live! DJ SLOUNN will confirm soon.", "ok");
+        e.target.reset();
+        await loadBookings();
+      } catch (err) {
+        showToast("Error saving request. Try WhatsApp button below.", "err");
+        console.error(err);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Request This Date";
+      }
+    };
+
+    document.getElementById("waQuickBtn").onclick = () => {
+      const name = document.getElementById("clientName").value.trim() || "Client";
+      const contact = document.getElementById("clientContact").value.trim() || "N/A";
+      const notes = document.getElementById("eventNotes").value.trim() || "N/A";
+      const msg = `Salam DJ SLOUNN! Nheb nbooki nhar ${selectedDate}.\nName/Venue: ${name}\nContact: ${contact}\nDetails: ${notes}`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+    };
+
+    // Admin login / toggle
+    const modal = document.getElementById("loginModal");
+    document.getElementById("adminToggleBtn").onclick = () => {
+      if (isAdmin) {
+        isAdmin = false;
+        document.getElementById("modeBadge").textContent = "Visitor View";
+        document.getElementById("modeBadge").className = "badge visitor";
+        document.getElementById("adminToggleBtn").textContent = "Admin Login";
+        document.getElementById("visitorPanel").style.display = "block";
+        document.getElementById("adminPanel").style.display = "none";
+      } else {
+        document.getElementById("loginErr").style.display = "none";
+        document.getElementById("adminPassInput").value = "";
+        modal.classList.add("open");
+      }
+    };
+    document.getElementById("cancelLoginBtn").onclick = () => modal.classList.remove("open");
+    document.getElementById("confirmLoginBtn").onclick = () => {
+      const val = document.getElementById("adminPassInput").value;
+      if (val === ADMIN_PASS) {
+        isAdmin = true;
+        modal.classList.remove("open");
+        document.getElementById("modeBadge").textContent = "Admin Mode";
+        document.getElementById("modeBadge").className = "badge admin";
+        document.getElementById("adminToggleBtn").textContent = "Logout Admin";
+        document.getElementById("visitorPanel").style.display = "none";
+        document.getElementById("adminPanel").style.display = "block";
+        renderAdminList();
+      } else {
+        document.getElementById("loginErr").style.display = "block";
+      }
+    };
+    document.getElementById("refreshAdminBtn").onclick = loadBookings;
+
+    // ====== INIT ======
+    renderCalendar();
+    updateSelectedPanel();
+    loadBookings();
+  </script>
+</body>
+</html>
