@@ -6,29 +6,36 @@
   <title>DJ SLOUNN | Booking Calendar</title>
   <style>
     :root {
-      --bg: #090811;
-      --card: rgba(20, 16, 38, 0.92);
-      --card-2: rgba(13, 10, 26, 0.92);
-      --border: rgba(139, 92, 246, 0.28);
+      --bg: #080711;
+      --card: rgba(20, 16, 39, 0.92);
+      --card-2: rgba(13, 10, 26, 0.94);
+      --border: rgba(139, 92, 246, 0.30);
       --text: #f5f3ff;
       --muted: #b5aad6;
       --mauve: #8b5cf6;
-      --mauve-bright: #a78bfa;
+      --mauve-bright: #c4b5fd;
       --mauve-dark: #6d28d9;
-      --mauve-soft: rgba(139, 92, 246, 0.16);
-      --green: #38bdf8;
+      --mauve-soft: rgba(139, 92, 246, 0.18);
+      --green: #22c55e;
+      --green-bright: #4ade80;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --green-border: rgba(74, 222, 128, 0.45);
       --yellow: #fbbf24;
-      --yellow-bg: rgba(251, 191, 36, 0.14);
+      --yellow-bg: rgba(251, 191, 36, 0.15);
+      --yellow-border: rgba(251, 191, 36, 0.55);
       --red: #fb7185;
-      --red-bg: rgba(244, 63, 94, 0.18);
+      --red-bright: #f87171;
+      --red-bg: rgba(239, 68, 68, 0.20);
+      --red-border: rgba(248, 113, 113, 0.72);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     html, body { max-width: 100%; overflow-x: hidden; }
     body {
       background:
-        radial-gradient(circle at 15% 5%, rgba(139, 92, 246, 0.25), transparent 45%),
-        radial-gradient(circle at 85% 20%, rgba(109, 40, 217, 0.2), transparent 45%),
+        radial-gradient(circle at 12% 4%, rgba(139, 92, 246, 0.28), transparent 44%),
+        radial-gradient(circle at 88% 18%, rgba(109, 40, 217, 0.24), transparent 46%),
+        radial-gradient(circle at 50% 100%, rgba(124, 58, 237, 0.14), transparent 55%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
@@ -39,7 +46,7 @@
     /* Language gate */
     .lang-gate {
       position: fixed; inset: 0; z-index: 9999;
-      background: radial-gradient(circle at top, rgba(139,92,246,0.3), rgba(9,8,17,0.98) 68%);
+      background: radial-gradient(circle at top, rgba(139,92,246,0.34), rgba(8,7,17,0.98) 68%);
       display: flex; align-items: center; justify-content: center; padding: 18px;
       touch-action: manipulation;
     }
@@ -47,41 +54,66 @@
     .lang-card {
       width: 100%; max-width: 400px;
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 22px; padding: 26px 22px; text-align: center;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+      border-radius: 24px; padding: 28px 22px; text-align: center;
+      box-shadow: 0 24px 70px rgba(0,0,0,0.7), 0 0 40px rgba(139,92,246,0.18);
     }
-    .lang-card h2 { font-size: 1.55rem; color: var(--mauve-bright); margin-bottom: 8px; }
+    .lang-brand { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .lang-brand h2 {
+      font-size: 1.65rem; font-weight: 800; letter-spacing: 0.6px;
+      background: linear-gradient(90deg, #fff 0%, #c4b5fd 55%, #a78bfa 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
     .lang-card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
     .lang-choices { display: flex; flex-direction: column; gap: 10px; }
     .lang-btn {
       width: 100%; padding: 14px; border-radius: 14px;
       background: var(--mauve-soft); border: 1px solid var(--mauve);
       color: var(--text); font-weight: 700; font-size: 1rem; cursor: pointer;
-      touch-action: manipulation;
+      touch-action: manipulation; transition: 0.16s;
     }
-    .lang-btn:hover, .lang-btn:active { background: var(--mauve); }
+    .lang-btn:hover, .lang-btn:active { background: var(--mauve); box-shadow: 0 0 20px rgba(139,92,246,0.45); }
 
     /* Header */
     header {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 20px; padding: 18px; margin-bottom: 16px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+      border-radius: 22px; padding: 18px; margin-bottom: 16px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.4), 0 0 32px rgba(139,92,246,0.12);
     }
-    .brand h1 { font-size: 1.5rem; color: var(--mauve-bright); letter-spacing: 0.5px; }
-    .brand p { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
-    .contact-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .brand-top { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(139,92,246,0.32), rgba(109,40,217,0.18));
+      border: 1px solid rgba(196,181,253,0.45);
+      display: grid; place-items: center; flex-shrink: 0;
+      box-shadow: 0 0 18px rgba(139,92,246,0.35);
+    }
+    .brand h1 {
+      font-size: 1.58rem; font-weight: 800; letter-spacing: 0.6px;
+      background: linear-gradient(90deg, #ffffff 0%, #ddd6fe 48%, #a78bfa 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 24px rgba(139,92,246,0.35);
+    }
+    .brand p { color: var(--muted); font-size: 0.92rem; margin-top: 5px; }
+    .contact-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
     .pill {
+      display: inline-flex; align-items: center; gap: 7px;
       font-size: 0.82rem; padding: 7px 13px; border-radius: 999px; text-decoration: none;
       border: 1px solid var(--border); color: var(--text); background: var(--card-2); font-weight: 600;
+      transition: 0.16s;
     }
-    .pill:hover { border-color: var(--mauve-bright); color: var(--mauve-bright); }
+    .pill:hover { border-color: var(--mauve-bright); transform: translateY(-1px); }
+    .pill.ig svg { color: #f472b6; }
+    .pill.tel svg { color: #93c5fd; }
+    .pill.wa svg { color: #4ade80; }
 
     .header-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+    .lang-wrap { position: relative; width: 100%; }
     .lang-switch {
       width: 100%; background: var(--card-2); border: 1px solid var(--border);
       color: var(--text); border-radius: 12px; padding: 10px 12px; font-size: 0.9rem; font-weight: 600;
     }
     .badge {
+      display: inline-flex; align-items: center; gap: 6px;
       font-size: 0.76rem; font-weight: 700; padding: 8px 14px; border-radius: 999px;
       text-transform: uppercase; background: var(--mauve-soft); color: var(--mauve-bright);
       border: 1px solid var(--mauve);
@@ -92,12 +124,12 @@
       font-weight: 600; font-size: 0.9rem; transition: 0.16s;
       touch-action: manipulation;
     }
-    .btn-primary { background: var(--mauve); color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: var(--mauve-dark); }
+    .btn-primary { background: linear-gradient(135deg, var(--mauve), var(--mauve-dark)); color: #fff; box-shadow: 0 6px 20px rgba(109,40,217,0.35); }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
     .btn-outline { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
     .btn-outline:hover:not(:disabled) { border-color: var(--mauve-bright); }
-    .btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid rgba(251,113,133,0.4); }
-    .btn-success { background: var(--mauve-soft); color: var(--mauve-bright); border: 1px solid var(--mauve); }
+    .btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+    .btn-success { background: var(--green-bg); color: var(--green-bright); border: 1px solid var(--green-border); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
 
     /* Grid */
@@ -106,13 +138,13 @@
 
     .card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 20px; padding: 18px; min-width: 0; overflow: hidden;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+      border-radius: 22px; padding: 18px; min-width: 0; overflow: hidden;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.4);
     }
 
     /* Calendar */
     .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .cal-header h2 { font-size: 1.25rem; color: var(--text); }
+    .cal-header h2 { font-size: 1.25rem; font-weight: 700; color: var(--text); }
     .cal-nav { display: flex; gap: 8px; }
     .cal-nav button { width: 42px; height: 38px; padding: 0; border-radius: 12px; }
 
@@ -126,41 +158,56 @@
       background: var(--card-2); display: flex; flex-direction: column; align-items: center;
       justify-content: center; cursor: pointer; padding: 3px; transition: 0.14s;
     }
+    .day:hover:not(.empty) { transform: translateY(-1px); }
     .day.empty { background: transparent; border: none; cursor: default; }
-    .day.selected { outline: 2px solid var(--mauve-bright); border-color: var(--mauve-bright); }
+    .day.selected { outline: 2px solid var(--mauve-bright); box-shadow: 0 0 16px rgba(196,181,253,0.35); }
     .day .num { font-weight: 700; font-size: 0.96rem; line-height: 1.1; }
     .day .status {
       font-size: 0.56rem; font-weight: 700; margin-top: 3px; text-transform: uppercase;
       max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
-    .day.free .status { color: var(--mauve-bright); }
-    .day.pending { background: var(--yellow-bg); border-color: rgba(251,191,36,0.5); }
+
+    /* Libre = Vert, En attente = Jaune, Réservé = Rouge */
+    .day.free { background: var(--green-bg); border-color: var(--green-border); }
+    .day.free .num { color: #dcfce7; }
+    .day.free .status { color: var(--green-bright); }
+
+    .day.pending { background: var(--yellow-bg); border-color: var(--yellow-border); }
+    .day.pending .num { color: #fef9c3; }
     .day.pending .status { color: var(--yellow); }
-    .day.booked { background: var(--red-bg); border-color: rgba(251,113,133,0.65); }
+
+    .day.booked {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      box-shadow: inset 0 0 14px rgba(239,68,68,0.22), 0 0 14px rgba(239,68,68,0.22);
+    }
+    .day.booked .num { color: #ffe4e6; }
     .day.booked .status { color: var(--red); }
 
     .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; font-size: 0.84rem; color: var(--muted); }
     .legend span { display: inline-flex; align-items: center; gap: 6px; }
     .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-    .dot.free { background: var(--green); }
-    .dot.pending { background: var(--yellow); }
-    .dot.booked { background: var(--red); }
+    .dot.free { background: var(--green-bright); box-shadow: 0 0 8px rgba(74,222,128,0.7); }
+    .dot.pending { background: var(--yellow); box-shadow: 0 0 8px rgba(251,191,36,0.7); }
+    .dot.booked { background: var(--red-bright); box-shadow: 0 0 8px rgba(248,113,113,0.75); }
 
     .sync-pill {
-      display: inline-flex; align-items: center; gap: 6px; margin-top: 12px;
+      display: inline-flex; align-items: center; gap: 7px; margin-top: 12px;
       padding: 6px 12px; border-radius: 999px; font-size: 0.78rem;
       background: var(--card-2); border: 1px solid var(--border); color: var(--muted);
     }
+    .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--mauve-bright); box-shadow: 0 0 8px var(--mauve); }
 
     /* Form & Admin */
-    .panel-title { font-size: 1.2rem; color: var(--text); margin-bottom: 6px; }
+    .panel-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .panel-title { font-size: 1.18rem; color: var(--text); }
     .status-chip {
       display: inline-block; font-size: 0.78rem; font-weight: 700;
-      padding: 4px 10px; border-radius: 999px; margin-bottom: 12px;
-      background: var(--mauve-soft); color: var(--mauve-bright); border: 1px solid var(--mauve);
+      padding: 4px 11px; border-radius: 999px; margin-bottom: 12px;
     }
-    .status-chip.booked { background: var(--red-bg); color: var(--red); border-color: rgba(251,113,133,0.5); }
-    .status-chip.pending { background: var(--yellow-bg); color: var(--yellow); border-color: rgba(251,191,36,0.5); }
+    .status-chip.free { background: var(--green-bg); color: var(--green-bright); border: 1px solid var(--green-border); }
+    .status-chip.pending { background: var(--yellow-bg); color: var(--yellow); border: 1px solid var(--yellow-border); }
+    .status-chip.booked { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
 
     .form-group { margin-bottom: 12px; }
     label { display: block; font-size: 0.83rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
@@ -188,7 +235,7 @@
 
     .locked-banner {
       display: none; margin-bottom: 12px; padding: 10px 12px; border-radius: 12px;
-      background: var(--red-bg); border: 1px solid rgba(251,113,133,0.45);
+      background: var(--red-bg); border: 1px solid var(--red-border);
       color: var(--red); font-size: 0.84rem; font-weight: 600;
     }
     .locked-banner.show { display: block; }
@@ -198,7 +245,7 @@
     }
     .toast.show { display: block; }
     .toast.ok { background: var(--mauve-soft); color: var(--mauve-bright); border: 1px solid var(--mauve); }
-    .toast.err { background: var(--red-bg); color: var(--red); border: 1px solid rgba(251,113,133,0.45); }
+    .toast.err { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
 
     /* Modal */
     .modal-bg {
@@ -226,7 +273,14 @@
 <body>
   <div id="langGate" class="lang-gate">
     <div class="lang-card">
-      <h2>DJ SLOUNN</h2>
+      <div class="lang-brand">
+        <span class="brand-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="2.2" stroke-linecap="round">
+            <path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 10v4"/>
+          </svg>
+        </span>
+        <h2>DJ SLOUNN</h2>
+      </div>
       <p>Choose your language / Choisissez votre langue / اختر لغتك</p>
       <div class="lang-choices">
         <button type="button" class="lang-btn" data-lang="fr">Français</button>
@@ -239,20 +293,44 @@
   <div class="container">
     <header>
       <div class="brand">
-        <h1>DJ SLOUNN</h1>
+        <div class="brand-top">
+          <span class="brand-logo">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="2.2" stroke-linecap="round">
+              <path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 10v4"/>
+            </svg>
+          </span>
+          <h1>DJ SLOUNN</h1>
+        </div>
         <p id="brandSub">Disponibilité en direct & calendrier de réservation</p>
         <div class="contact-links">
-          <a class="pill" href="https://instagram.com/dj_slounn" target="_blank" rel="noopener">IG: @dj_slounn</a>
-          <a class="pill" href="tel:+21695892454">Tel: 95 892 454</a>
-          <a class="pill" id="headerWaLink" href="https://wa.me/21695892454" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="pill ig" href="https://instagram.com/dj_slounn" target="_blank" rel="noopener">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/>
+            </svg>
+            IG: @dj_slounn
+          </a>
+          <a class="pill tel" href="tel:+21695892454">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.81.37 1.6.72 2.34a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.74.35 1.53.6 2.34.72A2 2 0 0 1 22 16.92z"/>
+            </svg>
+            Tel: 95 892 454
+          </a>
+          <a class="pill wa" id="headerWaLink" href="https://wa.me/21695892454" target="_blank" rel="noopener">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
+            WhatsApp
+          </a>
         </div>
       </div>
       <div class="header-bar">
-        <select id="langSwitch" class="lang-switch" aria-label="Language">
-          <option value="fr">FR</option>
-          <option value="en">EN</option>
-          <option value="ar">AR</option>
-        </select>
+        <div class="lang-wrap">
+          <select id="langSwitch" class="lang-switch" aria-label="Language">
+            <option value="fr">FR — Français</option>
+            <option value="en">EN — English</option>
+            <option value="ar">AR — العربية</option>
+          </select>
+        </div>
         <span id="modeBadge" class="badge">Vue Visiteur</span>
         <button type="button" id="adminToggleBtn" class="btn-outline">Connexion Admin</button>
       </div>
@@ -274,14 +352,19 @@
           <span><i class="dot pending"></i> <span id="legPending">En attente</span></span>
           <span><i class="dot booked"></i> <span id="legBooked">Réservé</span></span>
         </div>
-        <div id="syncStatus" class="sync-pill">En direct • 0</div>
+        <div id="syncStatus" class="sync-pill"><span class="pulse"></span><span id="syncText">En direct • 0</span></div>
       </div>
 
       <div class="card">
         <!-- Visitor -->
         <div id="visitorPanel">
-          <h2 class="panel-title" id="selectedDateLabel">sam. 19 déc. 2026</h2>
-          <div id="selectedDateStatus" class="status-chip">Libre</div>
+          <div class="panel-head">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <h2 class="panel-title" id="selectedDateLabel">sam. 19 déc. 2026</h2>
+          </div>
+          <div id="selectedDateStatus" class="status-chip free">Libre</div>
           <div id="lockedBanner" class="locked-banner"></div>
 
           <form id="bookingForm">
@@ -465,7 +548,7 @@
       document.getElementById("langSwitch").value = lang;
 
       document.getElementById("brandSub").textContent = tr.sub;
-      document.getElementById("headerWaLink").textContent = tr.wa;
+      document.getElementById("headerWaLink").lastChild.textContent = " " + tr.wa;
       document.getElementById("legFree").textContent = tr.free;
       document.getElementById("legPending").textContent = tr.pending;
       document.getElementById("legBooked").textContent = tr.booked;
@@ -500,7 +583,7 @@
     }
 
     function updateSyncText() {
-      const el = document.getElementById("syncStatus");
+      const el = document.getElementById("syncText");
       el.textContent = lastSyncState === "err" ? t().syncErr : `${t().synced} • ${bookings.length}`;
     }
 
@@ -740,30 +823,4 @@
     document.getElementById("adminToggleBtn").onclick = () => {
       if (isAdmin) {
         isAdmin = false;
-        document.getElementById("visitorPanel").style.display = "block";
-        document.getElementById("adminPanel").style.display = "none";
-        applyLanguage();
-      } else {
-        document.getElementById("loginErr").style.display = "none";
-        document.getElementById("adminPassInput").value = "";
-        modal.classList.add("open");
-      }
-    };
-    document.getElementById("cancelLoginBtn").onclick = () => modal.classList.remove("open");
-    document.getElementById("confirmLoginBtn").onclick = () => {
-      if (document.getElementById("adminPassInput").value === ADMIN_PASS) {
-        isAdmin = true;
-        modal.classList.remove("open");
-        document.getElementById("visitorPanel").style.display = "none";
-        document.getElementById("adminPanel").style.display = "block";
-        applyLanguage();
-      } else {
-        document.getElementById("loginErr").style.display = "block";
-      }
-    };
-
-    applyLanguage();
-    loadBookings();
-  </script>
-</body>
-</html>
+        document.getElementById("visitorPanel").style.display =
