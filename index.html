@@ -7,8 +7,8 @@
   <style>
     :root {
       --bg: #080711;
-      --card: rgba(20, 16, 39, 0.92);
-      --card-2: rgba(13, 10, 26, 0.94);
+      --card: rgba(20, 16, 39, 0.94);
+      --card-2: rgba(13, 10, 26, 0.95);
       --border: rgba(139, 92, 246, 0.30);
       --text: #f5f3ff;
       --muted: #b5aad6;
@@ -16,7 +16,6 @@
       --mauve-bright: #c4b5fd;
       --mauve-dark: #6d28d9;
       --mauve-soft: rgba(139, 92, 246, 0.18);
-      --green: #22c55e;
       --green-bright: #4ade80;
       --green-bg: rgba(34, 197, 94, 0.14);
       --green-border: rgba(74, 222, 128, 0.45);
@@ -35,7 +34,6 @@
       background:
         radial-gradient(circle at 12% 4%, rgba(139, 92, 246, 0.28), transparent 44%),
         radial-gradient(circle at 88% 18%, rgba(109, 40, 217, 0.24), transparent 46%),
-        radial-gradient(circle at 50% 100%, rgba(124, 58, 237, 0.14), transparent 55%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
@@ -43,37 +41,6 @@
     }
     .container { width: 100%; max-width: 1060px; margin: 0 auto; min-width: 0; }
 
-    /* Language gate */
-    .lang-gate {
-      position: fixed; inset: 0; z-index: 9999;
-      background: radial-gradient(circle at top, rgba(139,92,246,0.34), rgba(8,7,17,0.98) 68%);
-      display: flex; align-items: center; justify-content: center; padding: 18px;
-      touch-action: manipulation;
-    }
-    .lang-gate.hidden { display: none !important; pointer-events: none !important; }
-    .lang-card {
-      width: 100%; max-width: 400px;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 24px; padding: 28px 22px; text-align: center;
-      box-shadow: 0 24px 70px rgba(0,0,0,0.7), 0 0 40px rgba(139,92,246,0.18);
-    }
-    .lang-brand { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-    .lang-brand h2 {
-      font-size: 1.65rem; font-weight: 800; letter-spacing: 0.6px;
-      background: linear-gradient(90deg, #fff 0%, #c4b5fd 55%, #a78bfa 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .lang-card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
-    .lang-choices { display: flex; flex-direction: column; gap: 10px; }
-    .lang-btn {
-      width: 100%; padding: 14px; border-radius: 14px;
-      background: var(--mauve-soft); border: 1px solid var(--mauve);
-      color: var(--text); font-weight: 700; font-size: 1rem; cursor: pointer;
-      touch-action: manipulation; transition: 0.16s;
-    }
-    .lang-btn:hover, .lang-btn:active { background: var(--mauve); box-shadow: 0 0 20px rgba(139,92,246,0.45); }
-
-    /* Header */
     header {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 22px; padding: 18px; margin-bottom: 16px;
@@ -82,7 +49,7 @@
     .brand-top { display: flex; align-items: center; gap: 10px; }
     .brand-logo {
       width: 38px; height: 38px; border-radius: 12px;
-      background: linear-gradient(135deg, rgba(139,92,246,0.32), rgba(109,40,217,0.18));
+      background: linear-gradient(135deg, rgba(139,92,246,0.34), rgba(109,40,217,0.18));
       border: 1px solid rgba(196,181,253,0.45);
       display: grid; place-items: center; flex-shrink: 0;
       box-shadow: 0 0 18px rgba(139,92,246,0.35);
@@ -91,7 +58,6 @@
       font-size: 1.58rem; font-weight: 800; letter-spacing: 0.6px;
       background: linear-gradient(90deg, #ffffff 0%, #ddd6fe 48%, #a78bfa 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      text-shadow: 0 0 24px rgba(139,92,246,0.35);
     }
     .brand p { color: var(--muted); font-size: 0.92rem; margin-top: 5px; }
     .contact-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
@@ -99,19 +65,26 @@
       display: inline-flex; align-items: center; gap: 7px;
       font-size: 0.82rem; padding: 7px 13px; border-radius: 999px; text-decoration: none;
       border: 1px solid var(--border); color: var(--text); background: var(--card-2); font-weight: 600;
-      transition: 0.16s;
     }
-    .pill:hover { border-color: var(--mauve-bright); transform: translateY(-1px); }
     .pill.ig svg { color: #f472b6; }
     .pill.tel svg { color: #93c5fd; }
     .pill.wa svg { color: #4ade80; }
 
-    .header-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
-    .lang-wrap { position: relative; width: 100%; }
-    .lang-switch {
-      width: 100%; background: var(--card-2); border: 1px solid var(--border);
-      color: var(--text); border-radius: 12px; padding: 10px 12px; font-size: 0.9rem; font-weight: 600;
+    .lang-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-top: 14px;
     }
+    .lang-chip {
+      padding: 10px 8px; border-radius: 12px; font-weight: 700; font-size: 0.88rem;
+      background: var(--card-2); border: 1px solid var(--border); color: var(--muted);
+      cursor: pointer; touch-action: manipulation;
+    }
+    .lang-chip.active {
+      background: var(--mauve-soft); border-color: var(--mauve);
+      color: #fff; box-shadow: 0 0 16px rgba(139,92,246,0.3);
+    }
+
+    .header-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
     .badge {
       display: inline-flex; align-items: center; gap: 6px;
       font-size: 0.76rem; font-weight: 700; padding: 8px 14px; border-radius: 999px;
@@ -121,18 +94,14 @@
 
     button {
       cursor: pointer; border: none; border-radius: 12px; padding: 10px 15px;
-      font-weight: 600; font-size: 0.9rem; transition: 0.16s;
-      touch-action: manipulation;
+      font-weight: 600; font-size: 0.9rem; transition: 0.16s; touch-action: manipulation;
     }
-    .btn-primary { background: linear-gradient(135deg, var(--mauve), var(--mauve-dark)); color: #fff; box-shadow: 0 6px 20px rgba(109,40,217,0.35); }
-    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-primary { background: linear-gradient(135deg, var(--mauve), var(--mauve-dark)); color: #fff; }
     .btn-outline { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
-    .btn-outline:hover:not(:disabled) { border-color: var(--mauve-bright); }
     .btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
     .btn-success { background: var(--green-bg); color: var(--green-bright); border: 1px solid var(--green-border); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* Grid */
     .grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; }
     @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
 
@@ -142,9 +111,8 @@
       box-shadow: 0 14px 36px rgba(0,0,0,0.4);
     }
 
-    /* Calendar */
     .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .cal-header h2 { font-size: 1.25rem; font-weight: 700; color: var(--text); }
+    .cal-header h2 { font-size: 1.25rem; font-weight: 700; }
     .cal-nav { display: flex; gap: 8px; }
     .cal-nav button { width: 42px; height: 38px; padding: 0; border-radius: 12px; }
 
@@ -156,9 +124,8 @@
     .day {
       min-width: 0; height: 60px; border-radius: 12px; border: 1px solid var(--border);
       background: var(--card-2); display: flex; flex-direction: column; align-items: center;
-      justify-content: center; cursor: pointer; padding: 3px; transition: 0.14s;
+      justify-content: center; cursor: pointer; padding: 3px;
     }
-    .day:hover:not(.empty) { transform: translateY(-1px); }
     .day.empty { background: transparent; border: none; cursor: default; }
     .day.selected { outline: 2px solid var(--mauve-bright); box-shadow: 0 0 16px rgba(196,181,253,0.35); }
     .day .num { font-weight: 700; font-size: 0.96rem; line-height: 1.1; }
@@ -167,7 +134,6 @@
       max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
 
-    /* Libre = Vert, En attente = Jaune, Réservé = Rouge */
     .day.free { background: var(--green-bg); border-color: var(--green-border); }
     .day.free .num { color: #dcfce7; }
     .day.free .status { color: var(--green-bright); }
@@ -177,8 +143,7 @@
     .day.pending .status { color: var(--yellow); }
 
     .day.booked {
-      background: var(--red-bg);
-      border-color: var(--red-border);
+      background: var(--red-bg); border-color: var(--red-border);
       box-shadow: inset 0 0 14px rgba(239,68,68,0.22), 0 0 14px rgba(239,68,68,0.22);
     }
     .day.booked .num { color: #ffe4e6; }
@@ -187,20 +152,19 @@
     .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; font-size: 0.84rem; color: var(--muted); }
     .legend span { display: inline-flex; align-items: center; gap: 6px; }
     .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-    .dot.free { background: var(--green-bright); box-shadow: 0 0 8px rgba(74,222,128,0.7); }
-    .dot.pending { background: var(--yellow); box-shadow: 0 0 8px rgba(251,191,36,0.7); }
-    .dot.booked { background: var(--red-bright); box-shadow: 0 0 8px rgba(248,113,113,0.75); }
+    .dot.free { background: var(--green-bright); }
+    .dot.pending { background: var(--yellow); }
+    .dot.booked { background: var(--red-bright); }
 
     .sync-pill {
       display: inline-flex; align-items: center; gap: 7px; margin-top: 12px;
       padding: 6px 12px; border-radius: 999px; font-size: 0.78rem;
       background: var(--card-2); border: 1px solid var(--border); color: var(--muted);
     }
-    .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--mauve-bright); box-shadow: 0 0 8px var(--mauve); }
+    .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--mauve-bright); }
 
-    /* Form & Admin */
     .panel-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-    .panel-title { font-size: 1.18rem; color: var(--text); }
+    .panel-title { font-size: 1.18rem; }
     .status-chip {
       display: inline-block; font-size: 0.78rem; font-weight: 700;
       padding: 4px 11px; border-radius: 999px; margin-bottom: 12px;
@@ -211,11 +175,10 @@
 
     .form-group { margin-bottom: 12px; }
     label { display: block; font-size: 0.83rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
-    input, select {
+    input {
       width: 100%; background: var(--card-2); border: 1px solid var(--border);
       color: var(--text); border-radius: 12px; padding: 11px 12px; font-size: 0.93rem;
     }
-    input:focus, select:focus { outline: none; border-color: var(--mauve-bright); }
     input:disabled { opacity: 0.4; cursor: not-allowed; }
     .btn-row { display: flex; flex-direction: column; gap: 9px; margin-top: 6px; }
 
@@ -247,7 +210,6 @@
     .toast.ok { background: var(--mauve-soft); color: var(--mauve-bright); border: 1px solid var(--mauve); }
     .toast.err { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
 
-    /* Modal */
     .modal-bg {
       position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none;
       align-items: center; justify-content: center; padding: 18px; z-index: 60;
@@ -271,25 +233,6 @@
   </style>
 </head>
 <body>
-  <div id="langGate" class="lang-gate">
-    <div class="lang-card">
-      <div class="lang-brand">
-        <span class="brand-logo">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="2.2" stroke-linecap="round">
-            <path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 10v4"/>
-          </svg>
-        </span>
-        <h2>DJ SLOUNN</h2>
-      </div>
-      <p>Choose your language / Choisissez votre langue / اختر لغتك</p>
-      <div class="lang-choices">
-        <button type="button" class="lang-btn" data-lang="fr">Français</button>
-        <button type="button" class="lang-btn" data-lang="en">English</button>
-        <button type="button" class="lang-btn" data-lang="ar">العربية</button>
-      </div>
-    </div>
-  </div>
-
   <div class="container">
     <header>
       <div class="brand">
@@ -323,14 +266,14 @@
           </a>
         </div>
       </div>
+
+      <div class="lang-bar">
+        <button type="button" class="lang-chip active" data-lang="fr" onclick="setLang('fr')">Français</button>
+        <button type="button" class="lang-chip" data-lang="en" onclick="setLang('en')">English</button>
+        <button type="button" class="lang-chip" data-lang="ar" onclick="setLang('ar')">العربية</button>
+      </div>
+
       <div class="header-bar">
-        <div class="lang-wrap">
-          <select id="langSwitch" class="lang-switch" aria-label="Language">
-            <option value="fr">FR — Français</option>
-            <option value="en">EN — English</option>
-            <option value="ar">AR — العربية</option>
-          </select>
-        </div>
         <span id="modeBadge" class="badge">Vue Visiteur</span>
         <button type="button" id="adminToggleBtn" class="btn-outline">Connexion Admin</button>
       </div>
@@ -356,7 +299,6 @@
       </div>
 
       <div class="card">
-        <!-- Visitor -->
         <div id="visitorPanel">
           <div class="panel-head">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="2">
@@ -388,10 +330,8 @@
           <div id="toast" class="toast"></div>
         </div>
 
-        <!-- Admin -->
         <div id="adminPanel" style="display:none;">
           <h2 class="panel-title" id="adminTitle">Tableau Admin</h2>
-
           <div class="admin-date-box">
             <strong id="adminSelectedDateLabel">sam. 19 déc. 2026</strong>
             <div class="admin-date-actions">
@@ -399,7 +339,6 @@
               <button type="button" class="btn-success" id="adminFreeDateBtn">Libérer (Libre)</button>
             </div>
           </div>
-
           <div style="display:flex; gap:8px;">
             <button type="button" class="btn-outline" id="refreshAdminBtn" style="flex:1;">Actualiser</button>
           </div>
@@ -430,11 +369,7 @@
     const SUPABASE_KEY = "sb_publishable_vULbsSGONSSO8uXzlfI8CQ_mn35Lp5G";
     const ADMIN_PASS = "3ASBALIK";
     const WHATSAPP_NUMBER = "21695892454";
-
-    const HEADERS = {
-      "apikey": SUPABASE_KEY,
-      "Content-Type": "application/json"
-    };
+    const HEADERS = { "apikey": SUPABASE_KEY, "Content-Type": "application/json" };
 
     const I18N = {
       fr: {
@@ -455,10 +390,9 @@
         approve: "Valider", reject: "Refuser", del: "Supprimer",
         loginTitle: "Connexion Admin", lblPass: "Mot de passe", wrongPass: "Mot de passe incorrect",
         cancel: "Annuler", login: "Connexion",
-        synced: "En direct", syncErr: "Erreur de synchro", actionErr: "Vérifiez les droits SQL (update/delete).",
+        synced: "En direct", syncErr: "Erreur de synchro", actionErr: "Vérifiez les droits SQL.",
         placeLbl: "Lieu", nameLbl: "Nom", contactLbl: "Contact",
-        waMsg: (date, name, place, contact) =>
-          `Salam DJ SLOUNN ! Réservation pour le ${date}.\nNom : ${name}\nLieu : ${place}\nContact : ${contact}`
+        waMsg: (date, name, place, contact) => `Salam DJ SLOUNN ! Réservation pour le ${date}.\nNom : ${name}\nLieu : ${place}\nContact : ${contact}`
       },
       en: {
         dir: "ltr", locale: "en-US",
@@ -478,10 +412,9 @@
         approve: "Approve", reject: "Reject", del: "Delete",
         loginTitle: "Admin Login", lblPass: "Password", wrongPass: "Incorrect password",
         cancel: "Cancel", login: "Login",
-        synced: "Live synced", syncErr: "Sync error", actionErr: "Check SQL update/delete policies.",
+        synced: "Live synced", syncErr: "Sync error", actionErr: "Check SQL policies.",
         placeLbl: "Place", nameLbl: "Name", contactLbl: "Contact",
-        waMsg: (date, name, place, contact) =>
-          `Salam DJ SLOUNN! Booking for ${date}.\nName: ${name}\nPlace: ${place}\nContact: ${contact}`
+        waMsg: (date, name, place, contact) => `Salam DJ SLOUNN! Booking for ${date}.\nName: ${name}\nPlace: ${place}\nContact: ${contact}`
       },
       ar: {
         dir: "rtl", locale: "ar-TN",
@@ -503,8 +436,7 @@
         cancel: "إلغاء", login: "دخول",
         synced: "متصل مباشرة", syncErr: "خطأ في المزامنة", actionErr: "تحقق من صلاحيات SQL.",
         placeLbl: "المكان", nameLbl: "الاسم", contactLbl: "التواصل",
-        waMsg: (date, name, place, contact) =>
-          `سلام DJ SLOUNN! طلب حجز ليوم ${date}.\nالاسم: ${name}\nالمكان: ${place}\nالتواصل: ${contact}`
+        waMsg: (date, name, place, contact) => `سلام DJ SLOUNN! طلب حجز ليوم ${date}.\nالاسم: ${name}\nالمكان: ${place}\nالتواصل: ${contact}`
       }
     };
 
@@ -541,11 +473,18 @@
       el.className = `toast show ${type}`;
     }
 
+    function setLang(chosen) {
+      lang = I18N[chosen] ? chosen : "fr";
+      document.querySelectorAll(".lang-chip").forEach(c => {
+        c.classList.toggle("active", c.dataset.lang === lang);
+      });
+      applyLanguage();
+    }
+
     function applyLanguage() {
       const tr = t();
       document.documentElement.lang = lang;
       document.documentElement.dir = tr.dir;
-      document.getElementById("langSwitch").value = lang;
 
       document.getElementById("brandSub").textContent = tr.sub;
       document.getElementById("headerWaLink").lastChild.textContent = " " + tr.wa;
@@ -583,8 +522,8 @@
     }
 
     function updateSyncText() {
-      const el = document.getElementById("syncText");
-      el.textContent = lastSyncState === "err" ? t().syncErr : `${t().synced} • ${bookings.length}`;
+      document.getElementById("syncText").textContent =
+        lastSyncState === "err" ? t().syncErr : `${t().synced} • ${bookings.length}`;
     }
 
     async function loadBookings() {
@@ -622,34 +561,19 @@
     }
 
     async function deleteBooking(id) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/bookings?id=eq.${id}`, {
-        method: "DELETE",
-        headers: HEADERS
-      });
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/bookings?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
       if (!res.ok) throw new Error(await res.text());
     }
 
     async function setDateBookedByAdmin(dateStr) {
       const existing = bookings.filter(b => b.event_date === dateStr);
-      if (existing.length) {
-        await updateBookingStatus(existing[0].id, "booked");
-      } else {
-        await createBooking({
-          event_date: dateStr,
-          client_name: "DJ SLOUNN (Admin)",
-          contact: "95 892 454",
-          notes: "Booked directly",
-          status: "booked"
-        });
-      }
+      if (existing.length) await updateBookingStatus(existing[0].id, "booked");
+      else await createBooking({ event_date: dateStr, client_name: "DJ SLOUNN (Admin)", contact: "95 892 454", notes: "Booked directly", status: "booked" });
       await loadBookings();
     }
 
     async function freeDateByAdmin(dateStr) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/bookings?event_date=eq.${dateStr}`, {
-        method: "DELETE",
-        headers: HEADERS
-      });
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/bookings?event_date=eq.${dateStr}`, { method: "DELETE", headers: HEADERS });
       if (!res.ok) throw new Error(await res.text());
       await loadBookings();
     }
@@ -675,11 +599,7 @@
         const cell = document.createElement("div");
         cell.className = `day ${status} ${dateStr === selectedDate ? "selected" : ""}`;
         cell.innerHTML = `<div class="num">${d}</div><div class="status">${statusLabel(status)}</div>`;
-        cell.onclick = () => {
-          selectedDate = dateStr;
-          renderCalendar();
-          updateSelectedPanel();
-        };
+        cell.onclick = () => { selectedDate = dateStr; renderCalendar(); updateSelectedPanel(); };
         daysEl.appendChild(cell);
       }
     }
@@ -737,39 +657,13 @@
               if (btn.dataset.act === "delete") await deleteBooking(btn.dataset.id);
               else await updateBookingStatus(btn.dataset.id, btn.dataset.act);
               await loadBookings();
-            } catch (e) {
-              console.error(e);
-              showToast("adminToast", t().actionErr, "err");
-            }
+            } catch (e) { console.error(e); showToast("adminToast", t().actionErr, "err"); }
           };
         });
         listEl.appendChild(div);
       });
     }
 
-    function enterWithLang(chosen) {
-      lang = chosen;
-      const gate = document.getElementById("langGate");
-      gate.classList.add("hidden");
-      gate.style.display = "none";
-      applyLanguage();
-    }
-
-    document.querySelectorAll(".lang-btn").forEach(btn => {
-      let handled = false;
-      const trigger = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (handled) return;
-        handled = true;
-        setTimeout(() => { handled = false; }, 300);
-        enterWithLang(btn.dataset.lang);
-      };
-      btn.addEventListener("click", trigger);
-      btn.addEventListener("touchend", trigger, { passive: false });
-    });
-
-    document.getElementById("langSwitch").onchange = e => { lang = e.target.value; applyLanguage(); };
     document.getElementById("prevMonthBtn").onclick = () => { current.setMonth(current.getMonth() - 1); renderCalendar(); };
     document.getElementById("nextMonthBtn").onclick = () => { current.setMonth(current.getMonth() + 1); renderCalendar(); };
 
@@ -789,13 +683,8 @@
         showToast("toast", t().sentOk, "ok");
         e.target.reset();
         await loadBookings();
-      } catch (err) {
-        console.error(err);
-        showToast("toast", t().sentErr, "err");
-      } finally {
-        btn.textContent = t().submit;
-        updateSelectedPanel();
-      }
+      } catch (err) { console.error(err); showToast("toast", t().sentErr, "err"); }
+      finally { btn.textContent = t().submit; updateSelectedPanel(); }
     };
 
     document.getElementById("waQuickBtn").onclick = () => {
@@ -823,4 +712,30 @@
     document.getElementById("adminToggleBtn").onclick = () => {
       if (isAdmin) {
         isAdmin = false;
-        document.getElementById("visitorPanel").style.display =
+        document.getElementById("visitorPanel").style.display = "block";
+        document.getElementById("adminPanel").style.display = "none";
+        applyLanguage();
+      } else {
+        document.getElementById("loginErr").style.display = "none";
+        document.getElementById("adminPassInput").value = "";
+        modal.classList.add("open");
+      }
+    };
+    document.getElementById("cancelLoginBtn").onclick = () => modal.classList.remove("open");
+    document.getElementById("confirmLoginBtn").onclick = () => {
+      if (document.getElementById("adminPassInput").value === ADMIN_PASS) {
+        isAdmin = true;
+        modal.classList.remove("open");
+        document.getElementById("visitorPanel").style.display = "none";
+        document.getElementById("adminPanel").style.display = "block";
+        applyLanguage();
+      } else {
+        document.getElementById("loginErr").style.display = "block";
+      }
+    };
+
+    applyLanguage();
+    loadBookings();
+  </script>
+</body>
+</html>
