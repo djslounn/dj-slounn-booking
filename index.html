@@ -98,6 +98,7 @@
     }
     .btn-primary { background: linear-gradient(135deg, var(--mauve), var(--mauve-dark)); color: #fff; }
     .btn-outline { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
+    .btn-warning { background: var(--yellow-bg); color: var(--yellow); border: 1px solid var(--yellow-border); }
     .btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
     .btn-success { background: var(--green-bg); color: var(--green-bright); border: 1px solid var(--green-border); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -186,8 +187,9 @@
       background: var(--card-2); border: 1px solid var(--border);
       border-radius: 14px; padding: 12px; margin-bottom: 12px;
     }
-    .admin-date-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .admin-date-actions button { padding: 8px 11px; font-size: 0.8rem; flex: 1; }
+    .admin-date-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px; }
+    .admin-date-actions button { padding: 8px 8px; font-size: 0.76rem; }
+    @media (max-width: 480px) { .admin-date-actions { grid-template-columns: 1fr; } }
 
     .req-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; max-height: 360px; overflow-y: auto; }
     .req-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
@@ -336,6 +338,7 @@
             <strong id="adminSelectedDateLabel">sam. 19 déc. 2026</strong>
             <div class="admin-date-actions">
               <button type="button" class="btn-danger" id="adminBookDateBtn">Marquer Réservé</button>
+              <button type="button" class="btn-warning" id="adminPendingDateBtn">Marquer En attente</button>
               <button type="button" class="btn-success" id="adminFreeDateBtn">Libérer (Libre)</button>
             </div>
           </div>
@@ -385,7 +388,9 @@
         lblContact: "Téléphone ou Instagram", phContact: "+216 ... / @pseudo",
         submit: "Demander cette date", sending: "Envoi...", waBtn: "Envoyer via WhatsApp",
         sentOk: "Demande envoyée !", sentErr: "Erreur d'envoi. Utilisez WhatsApp.",
-        adminTitle: "Tableau Admin", bookDate: "Marquer Réservé", freeDate: "Libérer (Libre)",
+        adminTitle: "Tableau Admin", bookDate: "Marquer Réservé", pendingDate: "Marquer En attente", freeDate: "Libérer (Libre)",
+        confirmFree: "Supprimer toutes les réservations de cette date ?",
+        confirmDel: "Supprimer cette demande ?",
         refresh: "Actualiser", noReq: "Aucune demande.",
         approve: "Valider", reject: "Refuser", del: "Supprimer",
         loginTitle: "Connexion Admin", lblPass: "Mot de passe", wrongPass: "Mot de passe incorrect",
@@ -407,7 +412,9 @@
         lblContact: "Phone or Instagram", phContact: "+216 ... / @username",
         submit: "Request This Date", sending: "Sending...", waBtn: "Send via WhatsApp",
         sentOk: "Request sent!", sentErr: "Error saving. Try WhatsApp.",
-        adminTitle: "Admin Dashboard", bookDate: "Mark Booked", freeDate: "Set Free",
+        adminTitle: "Admin Dashboard", bookDate: "Mark Booked", pendingDate: "Mark Pending", freeDate: "Set Free",
+        confirmFree: "Remove all bookings on this date?",
+        confirmDel: "Delete this request?",
         refresh: "Refresh", noReq: "No requests.",
         approve: "Approve", reject: "Reject", del: "Delete",
         loginTitle: "Admin Login", lblPass: "Password", wrongPass: "Incorrect password",
@@ -429,7 +436,9 @@
         lblContact: "الهاتف أو إنستغرام", phContact: "+216 ... / @username",
         submit: "طلب هذا التاريخ", sending: "جاري الإرسال...", waBtn: "إرسال عبر واتساب",
         sentOk: "تم إرسال الطلب!", sentErr: "خطأ في الحفظ، جرّب واتساب.",
-        adminTitle: "لوحة الإدارة", bookDate: "تعيين كمحجوز", freeDate: "جعله متاحاً",
+        adminTitle: "لوحة الإدارة", bookDate: "تعيين كمحجوز", pendingDate: "تعيين قيد الانتظار", freeDate: "جعله متاحاً",
+        confirmFree: "حذف جميع حجوزات هذا التاريخ؟",
+        confirmDel: "حذف هذا الطلب؟",
         refresh: "تحديث", noReq: "لا توجد طلبات.",
         approve: "تأكيد", reject: "رفض", del: "حذف",
         loginTitle: "دخول الإدارة", lblPass: "كلمة المرور", wrongPass: "كلمة المرور غير صحيحة",
@@ -503,6 +512,7 @@
 
       document.getElementById("adminTitle").textContent = tr.adminTitle;
       document.getElementById("adminBookDateBtn").textContent = tr.bookDate;
+      document.getElementById("adminPendingDateBtn").textContent = tr.pendingDate;
       document.getElementById("adminFreeDateBtn").textContent = tr.freeDate;
       document.getElementById("refreshAdminBtn").textContent = tr.refresh;
       document.getElementById("loginTitle").textContent = tr.loginTitle;
@@ -565,10 +575,19 @@
       if (!res.ok) throw new Error(await res.text());
     }
 
-    async function setDateBookedByAdmin(dateStr) {
+    async function setDateStatusByAdmin(dateStr, status) {
       const existing = bookings.filter(b => b.event_date === dateStr);
-      if (existing.length) await updateBookingStatus(existing[0].id, "booked");
-      else await createBooking({ event_date: dateStr, client_name: "DJ SLOUNN (Admin)", contact: "95 892 454", notes: "Booked directly", status: "booked" });
+      if (existing.length) {
+        await updateBookingStatus(existing[0].id, status);
+      } else {
+        await createBooking({
+          event_date: dateStr,
+          client_name: "DJ SLOUNN (Admin)",
+          contact: "95 892 454",
+          notes: status === "pending" ? "Marked pending" : "Booked directly",
+          status
+        });
+      }
       await loadBookings();
     }
 
@@ -654,8 +673,12 @@
         div.querySelectorAll("button").forEach(btn => {
           btn.onclick = async () => {
             try {
-              if (btn.dataset.act === "delete") await deleteBooking(btn.dataset.id);
-              else await updateBookingStatus(btn.dataset.id, btn.dataset.act);
+              if (btn.dataset.act === "delete") {
+                if (!confirm(t().confirmDel)) return;
+                await deleteBooking(btn.dataset.id);
+              } else {
+                await updateBookingStatus(btn.dataset.id, btn.dataset.act);
+              }
               await loadBookings();
             } catch (e) { console.error(e); showToast("adminToast", t().actionErr, "err"); }
           };
@@ -699,10 +722,15 @@
     };
 
     document.getElementById("adminBookDateBtn").onclick = async () => {
-      try { await setDateBookedByAdmin(selectedDate); showToast("adminToast", t().booked, "ok"); }
+      try { await setDateStatusByAdmin(selectedDate, "booked"); showToast("adminToast", t().booked, "ok"); }
+      catch (e) { console.error(e); showToast("adminToast", t().actionErr, "err"); }
+    };
+    document.getElementById("adminPendingDateBtn").onclick = async () => {
+      try { await setDateStatusByAdmin(selectedDate, "pending"); showToast("adminToast", t().pending, "ok"); }
       catch (e) { console.error(e); showToast("adminToast", t().actionErr, "err"); }
     };
     document.getElementById("adminFreeDateBtn").onclick = async () => {
+      if (!confirm(t().confirmFree)) return;
       try { await freeDateByAdmin(selectedDate); showToast("adminToast", t().free, "ok"); }
       catch (e) { console.error(e); showToast("adminToast", t().actionErr, "err"); }
     };
