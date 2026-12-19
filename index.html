@@ -271,11 +271,35 @@
     .toast.ok { background: var(--mauve-soft); color: var(--mauve-bright); border: 1px solid var(--mauve); }
     .toast.err { background: var(--crimson-bg); color: var(--coral); border: 1px solid var(--crimson-border); }
 
-    .modal-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.76); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 70; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(5, 4, 14, 0.82); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 70; }
     .modal-bg.open { display: flex; }
-    .modal { background: var(--card); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 18px; padding: 22px; width: 100%; max-width: 390px; }
+    .modal { background: linear-gradient(160deg, rgba(27, 21, 52, 0.94), rgba(14, 12, 28, 0.96)); border: 1px solid rgba(167, 139, 250, 0.36); border-radius: 22px; padding: 24px; width: 100%; max-width: 390px; box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65), 0 0 38px rgba(139, 92, 246, 0.2); }
     .modal h3 { margin-bottom: 12px; color: var(--mauve-bright); }
     .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+
+    /* Sent confirmation modal (matches screenshot aesthetic) */
+    .sent-modal { text-align: center; }
+    .sent-check {
+      width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 999px;
+      display: grid; place-items: center;
+      background: rgba(16, 185, 129, 0.14);
+      border: 2px solid rgba(52, 211, 153, 0.72);
+      box-shadow: 0 0 26px rgba(52, 211, 153, 0.35);
+      color: var(--emerald);
+    }
+    .sent-title { font-size: 1.45rem; font-weight: 800; color: #fff; margin-bottom: 8px; }
+    .sent-msg { font-size: 0.92rem; color: var(--muted); line-height: 1.5; margin-bottom: 14px; }
+    .sent-summary {
+      padding: 11px 14px; border-radius: 14px; margin-bottom: 14px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(167, 139, 250, 0.28);
+      font-size: 0.84rem; color: #e9d5ff;
+    }
+    .sent-channels { font-size: 0.8rem; color: var(--muted); margin-bottom: 16px; }
+    .btn-sent-ok {
+      width: 100%; padding: 13px 16px; border-radius: 16px; font-size: 0.98rem; font-weight: 800;
+      background: linear-gradient(135deg, #10b981, #0ea5e9); color: #fff;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.36);
+    }
   </style>
 </head>
 <body>
@@ -413,6 +437,22 @@
     </div>
   </div>
 
+  <!-- Sent confirmation popup -->
+  <div id="sentModal" class="modal-bg">
+    <div class="modal sent-modal">
+      <div class="sent-check" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+      <div class="sent-title" id="sentModalTitle">Message envoyé !</div>
+      <p class="sent-msg" id="sentModalMsg">Votre demande ont bien été transmis à DJ SLOUNN.</p>
+      <div class="sent-summary" id="sentModalSummary"></div>
+      <div class="sent-channels" id="sentModalChannels">Réponse rapide via WhatsApp / IG</div>
+      <button type="button" class="btn-sent-ok" id="sentModalOkBtn">OK, super</button>
+    </div>
+  </div>
+
   <div id="loginModal" class="modal-bg">
     <div class="modal">
       <h3 id="loginTitle">Connexion Admin</h3>
@@ -469,7 +509,11 @@
         lblOtherPlace: "Autre Place (écrivez votre lieu)", phOtherPlace: "Sousse, Monastir, Mahdia...",
         lblContact: "Téléphone ou Instagram", phContact: "+216 ... / @pseudo",
         submit: "Demander cette date", sending: "Envoi...", waBtn: "Envoyer via WhatsApp",
-        sentOk: "Demande envoyée !", sentErr: "Erreur d'envoi. Utilisez WhatsApp.",
+        sentTitle: "Message envoyé !",
+        sentMsg: "Votre demande ont bien été transmis à DJ SLOUNN.",
+        sentChannels: "Réponse rapide via WhatsApp / IG",
+        sentOkBtn: "OK, super",
+        sentErr: "Erreur d'envoi. Utilisez WhatsApp.",
         needOtherEvent: "Veuillez préciser le type d'Event dans Autre.",
         needOtherPlace: "Veuillez écrire votre lieu dans Autre Place.",
         adminTitle: "Tableau Admin", bookDate: "Marquer Réservé", pendingDate: "Marquer En attente", freeDate: "Libérer (Libre)",
@@ -507,7 +551,11 @@
         lblOtherPlace: "Other Place (type your location)", phOtherPlace: "Sousse, Monastir, Mahdia...",
         lblContact: "Phone or Instagram", phContact: "+216 ... / @username",
         submit: "Request This Date", sending: "Sending...", waBtn: "Send via WhatsApp",
-        sentOk: "Request sent!", sentErr: "Error saving. Try WhatsApp.",
+        sentTitle: "Message sent!",
+        sentMsg: "Votre demande ont bien été transmis à DJ SLOUNN.",
+        sentChannels: "Fast reply via WhatsApp / IG",
+        sentOkBtn: "OK, great",
+        sentErr: "Error saving. Try WhatsApp.",
         needOtherEvent: "Please specify the event type in Other.",
         needOtherPlace: "Please type your location in Other Place.",
         adminTitle: "Admin Dashboard", bookDate: "Mark Booked", pendingDate: "Mark Pending", freeDate: "Set Free",
@@ -545,7 +593,11 @@
         lblOtherPlace: "مكان آخر (اكتب المكان)", phOtherPlace: "سوسة، المنستير، المهدية...",
         lblContact: "الهاتف أو إنستغرام", phContact: "+216 ... / @username",
         submit: "طلب هذا التاريخ", sending: "جاري الإرسال...", waBtn: "إرسال عبر واتساب",
-        sentOk: "تم إرسال الطلب!", sentErr: "خطأ في الحفظ، جرّب واتساب.",
+        sentTitle: "تم إرسال الرسالة!",
+        sentMsg: "Votre demande ont bien été transmis à DJ SLOUNN.",
+        sentChannels: "رد سريع عبر واتساب / إنستغرام",
+        sentOkBtn: "حسناً، ممتاز",
+        sentErr: "خطأ في الحفظ، جرّب واتساب.",
         needOtherEvent: "يرجى كتابة نوع الحدث في أخرى.",
         needOtherPlace: "يرجى كتابة المكان في خانة مكان آخر.",
         adminTitle: "لوحة الإدارة", bookDate: "تعيين كمحجوز", pendingDate: "تعيين قيد الانتظار", freeDate: "جعله متاحاً",
@@ -609,6 +661,19 @@
       const el = document.getElementById(id);
       el.textContent = msg;
       el.className = `toast show ${type}`;
+    }
+
+    function openSentPopup(dateStr, summaryText) {
+      const tr = t();
+      const dLabel = new Date(dateStr + "T00:00:00").toLocaleDateString(tr.locale, {
+        weekday: "short", month: "short", day: "numeric", year: "numeric"
+      });
+      document.getElementById("sentModalTitle").textContent = tr.sentTitle;
+      document.getElementById("sentModalMsg").textContent = tr.sentMsg;
+      document.getElementById("sentModalSummary").textContent = `${dLabel} • ${summaryText}`;
+      document.getElementById("sentModalChannels").textContent = tr.sentChannels;
+      document.getElementById("sentModalOkBtn").textContent = tr.sentOkBtn;
+      document.getElementById("sentModal").classList.add("open");
     }
 
     function syncOtherEventUI() {
@@ -912,6 +977,8 @@
       renderDateInspector();
     }
 
+    document.getElementById("sentModalOkBtn").onclick = () => document.getElementById("sentModal").classList.remove("open");
+
     const notesModal = document.getElementById("notesModal");
     document.getElementById("exportNotesBtn").onclick = () => {
       document.getElementById("notesModalTitle").textContent = t().exportTitle;
@@ -955,19 +1022,21 @@
       if (!eventType) { showToast("toast", t().needOtherEvent, "err"); return; }
       const place = getResolvedPlace();
       if (!place) { showToast("toast", t().needOtherPlace, "err"); return; }
+      const startTime = document.getElementById("startTime").value || "21:00";
+      const summary = `${eventType} • ${startTime} • ${place}`;
       const btn = document.getElementById("submitBtn");
       btn.disabled = true; btn.textContent = t().sending;
       try {
         await createBooking({
           event_date: selectedDate,
           client_name: document.getElementById("clientName").value.trim(),
-          notes: `${eventType} | ${document.getElementById("startTime").value || "21:00"} | ${place}`,
+          notes: `${eventType} | ${startTime} | ${place}`,
           contact: document.getElementById("clientContact").value.trim(),
           status: "pending"
         });
-        showToast("toast", t().sentOk, "ok");
         e.target.reset(); syncOtherEventUI(); syncOtherPlaceUI();
         await loadBookings();
+        openSentPopup(selectedDate, summary);
       } catch (err) { console.error(err); showToast("toast", t().sentErr, "err"); }
       finally { btn.textContent = t().submit; updateSelectedPanel(); }
     };
