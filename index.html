@@ -38,11 +38,12 @@
 
     /* Language gate */
     .lang-gate {
-      position: fixed; inset: 0; z-index: 100;
+      position: fixed; inset: 0; z-index: 9999;
       background: radial-gradient(circle at top, rgba(139,92,246,0.3), rgba(9,8,17,0.98) 68%);
       display: flex; align-items: center; justify-content: center; padding: 18px;
+      touch-action: manipulation;
     }
-    .lang-gate.hidden { display: none; }
+    .lang-gate.hidden { display: none !important; pointer-events: none !important; }
     .lang-card {
       width: 100%; max-width: 400px;
       background: var(--card); border: 1px solid var(--border);
@@ -53,11 +54,12 @@
     .lang-card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
     .lang-choices { display: flex; flex-direction: column; gap: 10px; }
     .lang-btn {
-      width: 100%; padding: 13px; border-radius: 14px;
+      width: 100%; padding: 14px; border-radius: 14px;
       background: var(--mauve-soft); border: 1px solid var(--mauve);
       color: var(--text); font-weight: 700; font-size: 1rem; cursor: pointer;
+      touch-action: manipulation;
     }
-    .lang-btn:hover { background: var(--mauve); }
+    .lang-btn:hover, .lang-btn:active { background: var(--mauve); }
 
     /* Header */
     header {
@@ -88,6 +90,7 @@
     button {
       cursor: pointer; border: none; border-radius: 12px; padding: 10px 15px;
       font-weight: 600; font-size: 0.9rem; transition: 0.16s;
+      touch-action: manipulation;
     }
     .btn-primary { background: var(--mauve); color: #fff; }
     .btn-primary:hover:not(:disabled) { background: var(--mauve-dark); }
@@ -226,9 +229,9 @@
       <h2>DJ SLOUNN</h2>
       <p>Choose your language / Choisissez votre langue / اختر لغتك</p>
       <div class="lang-choices">
-        <button class="lang-btn" data-lang="fr">Français</button>
-        <button class="lang-btn" data-lang="en">English</button>
-        <button class="lang-btn" data-lang="ar">العربية</button>
+        <button type="button" class="lang-btn" data-lang="fr">Français</button>
+        <button type="button" class="lang-btn" data-lang="en">English</button>
+        <button type="button" class="lang-btn" data-lang="ar">العربية</button>
       </div>
     </div>
   </div>
@@ -251,7 +254,7 @@
           <option value="ar">AR</option>
         </select>
         <span id="modeBadge" class="badge">Vue Visiteur</span>
-        <button id="adminToggleBtn" class="btn-outline">Connexion Admin</button>
+        <button type="button" id="adminToggleBtn" class="btn-outline">Connexion Admin</button>
       </div>
     </header>
 
@@ -260,8 +263,8 @@
         <div class="cal-header">
           <h2 id="monthLabel">décembre 2026</h2>
           <div class="cal-nav">
-            <button class="btn-outline" id="prevMonthBtn">&lsaquo;</button>
-            <button class="btn-outline" id="nextMonthBtn">&rsaquo;</button>
+            <button type="button" class="btn-outline" id="prevMonthBtn">&lsaquo;</button>
+            <button type="button" class="btn-outline" id="nextMonthBtn">&rsaquo;</button>
           </div>
         </div>
         <div id="weekdays" class="weekdays"></div>
@@ -309,13 +312,13 @@
           <div class="admin-date-box">
             <strong id="adminSelectedDateLabel">sam. 19 déc. 2026</strong>
             <div class="admin-date-actions">
-              <button class="btn-danger" id="adminBookDateBtn">Marquer Réservé</button>
-              <button class="btn-success" id="adminFreeDateBtn">Libérer (Libre)</button>
+              <button type="button" class="btn-danger" id="adminBookDateBtn">Marquer Réservé</button>
+              <button type="button" class="btn-success" id="adminFreeDateBtn">Libérer (Libre)</button>
             </div>
           </div>
 
           <div style="display:flex; gap:8px;">
-            <button class="btn-outline" id="refreshAdminBtn" style="flex:1;">Actualiser</button>
+            <button type="button" class="btn-outline" id="refreshAdminBtn" style="flex:1;">Actualiser</button>
           </div>
           <div id="adminReqList" class="req-list"></div>
           <div id="adminToast" class="toast"></div>
@@ -333,8 +336,8 @@
       </div>
       <div id="loginErr" style="color:var(--red); font-size:0.82rem; display:none;">Mot de passe incorrect</div>
       <div class="modal-actions">
-        <button class="btn-outline" id="cancelLoginBtn">Annuler</button>
-        <button class="btn-primary" id="confirmLoginBtn">Connexion</button>
+        <button type="button" class="btn-outline" id="cancelLoginBtn">Annuler</button>
+        <button type="button" class="btn-primary" id="confirmLoginBtn">Connexion</button>
       </div>
     </div>
   </div>
@@ -636,13 +639,13 @@
           </div>
           <div class="req-meta">
             <div><strong>${t().nameLbl}:</strong> ${b.client_name}</div>
-            ${b.notes ? `<div><strong>${t().placeLbl}:</strong>${b.notes}</div>` : ""}
+            ${b.notes ? `<div><strong>${t().placeLbl}:</strong> ${b.notes}</div>` : ""}
             <div><strong>${t().contactLbl}:</strong> ${b.contact}</div>
           </div>
           <div class="req-actions">
-            <button class="btn-success" data-act="booked" data-id="${b.id}">${t().approve}</button>
-            <button class="btn-outline" data-act="rejected" data-id="${b.id}">${t().reject}</button>
-            <button class="btn-danger" data-act="delete" data-id="${b.id}">${t().del}</button>
+            <button type="button" class="btn-success" data-act="booked" data-id="${b.id}">${t().approve}</button>
+            <button type="button" class="btn-outline" data-act="rejected" data-id="${b.id}">${t().reject}</button>
+            <button type="button" class="btn-danger" data-act="delete" data-id="${b.id}">${t().del}</button>
           </div>
         `;
         div.querySelectorAll("button").forEach(btn => {
@@ -661,13 +664,28 @@
       });
     }
 
+    function enterWithLang(chosen) {
+      lang = chosen;
+      const gate = document.getElementById("langGate");
+      gate.classList.add("hidden");
+      gate.style.display = "none";
+      applyLanguage();
+    }
+
     document.querySelectorAll(".lang-btn").forEach(btn => {
-      btn.onclick = () => {
-        lang = btn.dataset.lang;
-        document.getElementById("langGate").classList.add("hidden");
-        applyLanguage();
+      let handled = false;
+      const trigger = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (handled) return;
+        handled = true;
+        setTimeout(() => { handled = false; }, 300);
+        enterWithLang(btn.dataset.lang);
       };
+      btn.addEventListener("click", trigger);
+      btn.addEventListener("touchend", trigger, { passive: false });
     });
+
     document.getElementById("langSwitch").onchange = e => { lang = e.target.value; applyLanguage(); };
     document.getElementById("prevMonthBtn").onclick = () => { current.setMonth(current.getMonth() - 1); renderCalendar(); };
     document.getElementById("nextMonthBtn").onclick = () => { current.setMonth(current.getMonth() + 1); renderCalendar(); };
@@ -727,4 +745,25 @@
         applyLanguage();
       } else {
         document.getElementById("loginErr").style.display = "none";
-        document.
+        document.getElementById("adminPassInput").value = "";
+        modal.classList.add("open");
+      }
+    };
+    document.getElementById("cancelLoginBtn").onclick = () => modal.classList.remove("open");
+    document.getElementById("confirmLoginBtn").onclick = () => {
+      if (document.getElementById("adminPassInput").value === ADMIN_PASS) {
+        isAdmin = true;
+        modal.classList.remove("open");
+        document.getElementById("visitorPanel").style.display = "none";
+        document.getElementById("adminPanel").style.display = "block";
+        applyLanguage();
+      } else {
+        document.getElementById("loginErr").style.display = "block";
+      }
+    };
+
+    applyLanguage();
+    loadBookings();
+  </script>
+</body>
+</html>
