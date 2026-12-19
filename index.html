@@ -175,11 +175,11 @@
     @media (max-width: 520px) { .form-row-2 { grid-template-columns: 1fr; } }
     .form-group { margin-bottom: 11px; }
     label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
-    input, select {
+    input, select, textarea {
       width: 100%; background: var(--card-2); border: 1px solid var(--border);
       color: var(--text); border-radius: 12px; padding: 10px 12px; font-size: 0.92rem;
     }
-    input:focus, select:focus { outline: none; border-color: var(--mauve-bright); }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--mauve-bright); }
     input:disabled, select:disabled { opacity: 0.4; cursor: not-allowed; }
     .other-place-box {
       margin-top: 8px; padding: 10px; border-radius: 12px;
@@ -195,12 +195,29 @@
     .admin-date-actions button { padding: 8px 8px; font-size: 0.76rem; }
     @media (max-width: 480px) { .admin-date-actions { grid-template-columns: 1fr; } }
 
-    .req-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; max-height: 360px; overflow-y: auto; }
+    .admin-toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .admin-toolbar button { padding: 8px 11px; font-size: 0.8rem; flex: 1; min-width: 90px; }
+
+    .req-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; max-height: 420px; overflow-y: auto; }
     .req-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
     .req-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
     .req-meta { font-size: 0.83rem; color: var(--muted); line-height: 1.45; }
     .req-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
     .req-actions button { padding: 6px 10px; font-size: 0.78rem; }
+
+    .private-note-box {
+      margin-top: 10px; padding-top: 10px;
+      border-top: 1px dashed rgba(139, 92, 246, 0.28);
+    }
+    .private-note-box textarea {
+      min-height: 62px; resize: vertical; font-size: 0.84rem;
+      background: rgba(139, 92, 246, 0.08);
+    }
+    .note-badge {
+      font-size: 0.7rem; padding: 2px 8px; border-radius: 999px;
+      background: var(--mauve-soft); color: var(--mauve-bright); border: 1px solid var(--mauve);
+    }
+    .note-saved { font-size: 0.76rem; color: var(--green-bright); margin-top: 4px; min-height: 16px; }
 
     .locked-banner {
       display: none; margin-bottom: 12px; padding: 10px 12px; border-radius: 12px;
@@ -223,7 +240,7 @@
     .modal-bg.open { display: flex; }
     .modal {
       background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 22px; width: 100%; max-width: 360px;
+      padding: 22px; width: 100%; max-width: 380px;
     }
     .modal h3 { margin-bottom: 12px; color: var(--mauve-bright); }
     .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
@@ -328,28 +345,13 @@
               </div>
               <div class="form-group">
                 <label for="eventType" id="lblEventType">Type d'Event</label>
-                <select id="eventType" required>
-                  <option value="Mariage">Mariage</option>
-                  <option value="Fiançailles / Outia">Fiançailles / Outia</option>
-                  <option value="Anniversaire">Anniversaire</option>
-                  <option value="Soirée / Club">Soirée / Club</option>
-                  <option value="Festival / Gala">Festival / Gala</option>
-                  <option value="Autre">Autre</option>
-                </select>
+                <select id="eventType" required></select>
               </div>
             </div>
 
             <div class="form-group">
               <label for="placeSelect" id="lblPlace">Lieu</label>
-              <select id="placeSelect" required>
-                <option value="Lamta">Lamta</option>
-                <option value="Sayada">Sayada</option>
-                <option value="Bouhjar">Bouhjar</option>
-                <option value="Kasr Hlel">Kasr Hlel</option>
-                <option value="Moknin">Moknin</option>
-                <option value="Ksiba">Ksiba</option>
-                <option value="OTHER">Autre Place</option>
-              </select>
+              <select id="placeSelect" required></select>
               <div id="otherPlaceBox" class="other-place-box" style="display:none;">
                 <label for="otherPlaceInput" id="lblOtherPlace">Autre Place</label>
                 <input id="otherPlaceInput" type="text" placeholder="Sousse, Monastir, Mahdia..." />
@@ -379,8 +381,10 @@
               <button type="button" class="btn-success" id="adminFreeDateBtn">Libérer (Libre)</button>
             </div>
           </div>
-          <div style="display:flex; gap:8px;">
-            <button type="button" class="btn-outline" id="refreshAdminBtn" style="flex:1;">Actualiser</button>
+          <div class="admin-toolbar">
+            <button type="button" class="btn-outline" id="refreshAdminBtn">Actualiser</button>
+            <button type="button" class="btn-outline" id="exportNotesBtn">Exporter Notes</button>
+            <button type="button" class="btn-outline" id="importNotesBtn">Importer Notes</button>
           </div>
           <div id="adminReqList" class="req-list"></div>
           <div id="adminToast" class="toast"></div>
@@ -404,18 +408,32 @@
     </div>
   </div>
 
+  <div id="notesModal" class="modal-bg">
+    <div class="modal">
+      <h3 id="notesModalTitle">Sauvegarde Notes Privées</h3>
+      <div class="form-group">
+        <textarea id="notesJsonArea" style="min-height:150px; font-family:monospace; font-size:0.78rem;"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" id="closeNotesModalBtn">Fermer</button>
+        <button type="button" class="btn-primary" id="applyImportNotesBtn" style="display:none;">Importer</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = "https://wujdygkcjkihqypubmid.supabase.co";
     const SUPABASE_KEY = "sb_publishable_vULbsSGONSSO8uXzlfI8CQ_mn35Lp5G";
     const ADMIN_PASS = "3ASBALIK";
     const WHATSAPP_NUMBER = "21695892454";
+    const NOTES_STORAGE_KEY = "DJ_SLOUNN_ADMIN_NOTES_V1";
     const HEADERS = { "apikey": SUPABASE_KEY, "Content-Type": "application/json" };
 
     const PLACES = ["Lamta", "Sayada", "Bouhjar", "Kasr Hlel", "Moknin", "Ksiba"];
     const EVENTS = {
-      fr: ["Mariage", "Fiançailles / Outia", "Anniversaire", "Soirée BAC / Club", "Festival / Gala", "Autre"],
-      en: ["Wedding", "Engagement / Outia", "Birthday", "BAC Party / Club", "Festival / Gala", "Other"],
-      ar: ["عرس / زفاف", "خطوبة / وطية", "عيد ميلاد", "سهرة  / كلوب", "مهرجان / حفل", "أخرى"]
+      fr: ["Mariage", "Fiançailles / Outia", "Anniversaire", "Soirée / Club", "Festival / Gala", "Autre"],
+      en: ["Wedding", "Engagement / Outia", "Birthday", "Party / Club", "Festival / Gala", "Other"],
+      ar: ["عرس / زفاف", "خطوبة / وطية", "عيد ميلاد", "سهرة / كلوب", "مهرجان / حفل", "أخرى"]
     };
 
     const I18N = {
@@ -438,10 +456,14 @@
         adminTitle: "Tableau Admin", bookDate: "Marquer Réservé", pendingDate: "Marquer En attente", freeDate: "Libérer (Libre)",
         confirmFree: "Supprimer toutes les réservations de cette date ?",
         confirmDel: "Supprimer cette demande ?",
-        refresh: "Actualiser", noReq: "Aucune demande.",
-        approve: "Valider", reject: "Refuser", del: "Supprimer",
+        refresh: "Actualiser", exportNotes: "Exporter Notes", importNotes: "Importer Notes",
+        noteLbl: "Note privée (Admin seulement)", notePh: "Prix, acompte, matériel, remarques...",
+        saveNote: "Enregistrer note", noteSaved: "Enregistrée (privé)", noteBadge: "Note privée",
+        exportTitle: "Exporter Notes Privées (JSON)", importTitle: "Importer Notes Privées (JSON)",
+        importOk: "Notes importées !", importErr: "JSON invalide.",
+        noReq: "Aucune demande.", approve: "Valider", reject: "Refuser", del: "Supprimer",
         loginTitle: "Connexion Admin", lblPass: "Mot de passe", wrongPass: "Mot de passe incorrect",
-        cancel: "Annuler", login: "Connexion",
+        cancel: "Annuler", close: "Fermer", login: "Connexion",
         synced: "En direct", syncErr: "Erreur de synchro", actionErr: "Vérifiez les droits SQL.",
         detailsLbl: "Détails", nameLbl: "Nom", contactLbl: "Contact",
         waMsg: (date, time, type, place, name, contact) =>
@@ -466,10 +488,14 @@
         adminTitle: "Admin Dashboard", bookDate: "Mark Booked", pendingDate: "Mark Pending", freeDate: "Set Free",
         confirmFree: "Remove all bookings on this date?",
         confirmDel: "Delete this request?",
-        refresh: "Refresh", noReq: "No requests.",
-        approve: "Approve", reject: "Reject", del: "Delete",
+        refresh: "Refresh", exportNotes: "Export Notes", importNotes: "Import Notes",
+        noteLbl: "Private note (Admin only)", notePh: "Price, deposit, gear, remarks...",
+        saveNote: "Save note", noteSaved: "Saved (private)", noteBadge: "Private note",
+        exportTitle: "Export Private Notes (JSON)", importTitle: "Import Private Notes (JSON)",
+        importOk: "Notes imported!", importErr: "Invalid JSON.",
+        noReq: "No requests.", approve: "Approve", reject: "Reject", del: "Delete",
         loginTitle: "Admin Login", lblPass: "Password", wrongPass: "Incorrect password",
-        cancel: "Cancel", login: "Login",
+        cancel: "Cancel", close: "Close", login: "Login",
         synced: "Live synced", syncErr: "Sync error", actionErr: "Check SQL policies.",
         detailsLbl: "Details", nameLbl: "Name", contactLbl: "Contact",
         waMsg: (date, time, type, place, name, contact) =>
@@ -494,10 +520,14 @@
         adminTitle: "لوحة الإدارة", bookDate: "تعيين كمحجوز", pendingDate: "تعيين قيد الانتظار", freeDate: "جعله متاحاً",
         confirmFree: "حذف جميع حجوزات هذا التاريخ؟",
         confirmDel: "حذف هذا الطلب؟",
-        refresh: "تحديث", noReq: "لا توجد طلبات.",
-        approve: "تأكيد", reject: "رفض", del: "حذف",
+        refresh: "تحديث", exportNotes: "تصدير الملاحظات", importNotes: "استيراد الملاحظات",
+        noteLbl: "ملاحظة خاصة (للإدارة فقط)", notePh: "السعر، العربون، المعدات...",
+        saveNote: "حفظ الملاحظة", noteSaved: "تم الحفظ (خاص)", noteBadge: "ملاحظة خاصة",
+        exportTitle: "تصدير الملاحظات الخاصة (JSON)", importTitle: "استيراد الملاحظات الخاصة (JSON)",
+        importOk: "تم الاستيراد!", importErr: "JSON غير صالح.",
+        noReq: "لا توجد طلبات.", approve: "تأكيد", reject: "رفض", del: "حذف",
         loginTitle: "دخول الإدارة", lblPass: "كلمة المرور", wrongPass: "كلمة المرور غير صحيحة",
-        cancel: "إلغاء", login: "دخول",
+        cancel: "إلغاء", close: "إغلاق", login: "دخول",
         synced: "متصل مباشرة", syncErr: "خطأ في المزامنة", actionErr: "تحقق من صلاحيات SQL.",
         detailsLbl: "التفاصيل", nameLbl: "الاسم", contactLbl: "التواصل",
         waMsg: (date, time, type, place, name, contact) =>
@@ -514,6 +544,14 @@
     let lastSyncState = "ok";
 
     const t = () => I18N[lang];
+
+    function loadAdminNotes() {
+      try { return JSON.parse(localStorage.getItem(NOTES_STORAGE_KEY) || "{}"); }
+      catch { return {}; }
+    }
+    function saveAdminNotes(map) {
+      localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(map));
+    }
 
     function formatDate(d) {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -606,10 +644,13 @@
       document.getElementById("adminPendingDateBtn").textContent = tr.pendingDate;
       document.getElementById("adminFreeDateBtn").textContent = tr.freeDate;
       document.getElementById("refreshAdminBtn").textContent = tr.refresh;
+      document.getElementById("exportNotesBtn").textContent = tr.exportNotes;
+      document.getElementById("importNotesBtn").textContent = tr.importNotes;
       document.getElementById("loginTitle").textContent = tr.loginTitle;
       document.getElementById("lblPass").textContent = tr.lblPass;
       document.getElementById("loginErr").textContent = tr.wrongPass;
       document.getElementById("cancelLoginBtn").textContent = tr.cancel;
+      document.getElementById("closeNotesModalBtn").textContent = tr.close;
       document.getElementById("confirmLoginBtn").textContent = tr.login;
 
       document.getElementById("modeBadge").textContent = isAdmin ? tr.adminBadge : tr.visitorBadge;
@@ -736,6 +777,7 @@
 
     function renderAdminList() {
       const listEl = document.getElementById("adminReqList");
+      const notesMap = loadAdminNotes();
       if (!bookings.length) {
         listEl.innerHTML = `<p style="color:var(--muted); font-size:0.86rem; margin-top:10px;">${t().noReq}</p>`;
         return;
@@ -745,10 +787,14 @@
         const div = document.createElement("div");
         div.className = "req-item";
         const color = b.status === "booked" ? "var(--red)" : b.status === "rejected" ? "var(--muted)" : "var(--yellow)";
+        const savedNote = notesMap[b.id] || "";
         div.innerHTML = `
           <div class="req-top">
             <strong>${b.event_date}</strong>
-            <span style="font-size:0.75rem; font-weight:700; color:${color};">${statusLabel(b.status)}</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              ${savedNote ? `<span class="note-badge">${t().noteBadge}</span>` : ""}
+              <span style="font-size:0.75rem; font-weight:700; color:${color};">${statusLabel(b.status)}</span>
+            </div>
           </div>
           <div class="req-meta">
             <div><strong>${t().nameLbl}:</strong> ${b.client_name}</div>
@@ -760,13 +806,24 @@
             <button type="button" class="btn-outline" data-act="rejected" data-id="${b.id}">${t().reject}</button>
             <button type="button" class="btn-danger" data-act="delete" data-id="${b.id}">${t().del}</button>
           </div>
+          <div class="private-note-box">
+            <label>${t().noteLbl}</label>
+            <textarea data-note-id="${b.id}" placeholder="${t().notePh}">${savedNote}</textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+              <span class="note-saved" id="noteSaved_${b.id}"></span>
+              <button type="button" class="btn-outline" style="padding:6px 10px; font-size:0.76rem;" data-save-note="${b.id}">${t().saveNote}</button>
+            </div>
+          </div>
         `;
-        div.querySelectorAll("button").forEach(btn => {
+        div.querySelectorAll("[data-act]").forEach(btn => {
           btn.onclick = async () => {
             try {
               if (btn.dataset.act === "delete") {
                 if (!confirm(t().confirmDel)) return;
                 await deleteBooking(btn.dataset.id);
+                const map = loadAdminNotes();
+                delete map[btn.dataset.id];
+                saveAdminNotes(map);
               } else {
                 await updateBookingStatus(btn.dataset.id, btn.dataset.act);
               }
@@ -774,9 +831,55 @@
             } catch (e) { console.error(e); showToast("adminToast", t().actionErr, "err"); }
           };
         });
+        const saveBtn = div.querySelector("[data-save-note]");
+        saveBtn.onclick = () => {
+          const ta = div.querySelector(`[data-note-id="${b.id}"]`);
+          const map = loadAdminNotes();
+          const val = ta.value.trim();
+          if (val) map[b.id] = val;
+          else delete map[b.id];
+          saveAdminNotes(map);
+          const lbl = document.getElementById(`noteSaved_${b.id}`);
+          lbl.textContent = t().noteSaved;
+          setTimeout(() => { lbl.textContent = ""; }, 1800);
+          renderCalendar();
+        };
         listEl.appendChild(div);
       });
     }
+
+    const notesModal = document.getElementById("notesModal");
+    document.getElementById("exportNotesBtn").onclick = () => {
+      document.getElementById("notesModalTitle").textContent = t().exportTitle;
+      const area = document.getElementById("notesJsonArea");
+      area.value = JSON.stringify(loadAdminNotes(), null, 2);
+      area.readOnly = true;
+      document.getElementById("applyImportNotesBtn").style.display = "none";
+      notesModal.classList.add("open");
+    };
+    document.getElementById("importNotesBtn").onclick = () => {
+      document.getElementById("notesModalTitle").textContent = t().importTitle;
+      const area = document.getElementById("notesJsonArea");
+      area.value = "";
+      area.readOnly = false;
+      const applyBtn = document.getElementById("applyImportNotesBtn");
+      applyBtn.textContent = t().importNotes;
+      applyBtn.style.display = "inline-block";
+      notesModal.classList.add("open");
+    };
+    document.getElementById("closeNotesModalBtn").onclick = () => notesModal.classList.remove("open");
+    document.getElementById("applyImportNotesBtn").onclick = () => {
+      try {
+        const parsed = JSON.parse(document.getElementById("notesJsonArea").value);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("bad");
+        saveAdminNotes(parsed);
+        notesModal.classList.remove("open");
+        showToast("adminToast", t().importOk, "ok");
+        renderAdminList();
+      } catch {
+        showToast("adminToast", t().importErr, "err");
+      }
+    };
 
     document.getElementById("placeSelect").onchange = syncOtherPlaceUI;
     document.getElementById("prevMonthBtn").onclick = () => { current.setMonth(current.getMonth() - 1); renderCalendar(); };
