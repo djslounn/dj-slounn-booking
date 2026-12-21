@@ -3,899 +3,400 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DJ SLOUNN | Booking Calendar</title>
+  <title>DJ SLOUNN • Booking</title>
   <style>
-    :root {
-      --bg: #070611;
-      --card: rgba(20, 16, 36, 0.80);
-      --card-2: rgba(14, 11, 28, 0.88);
-      --border: rgba(167, 139, 250, 0.24);
-      --text: #f5f3ff;
-      --muted: #b7add8;
-      --mauve: #8b5cf6;
-      --indigo: #6366f1;
-      --mauve-bright: #c4b5fd;
-      --mauve-soft: rgba(139, 92, 246, 0.2);
-      --emerald: #34d399;
-      --emerald-bg: rgba(16, 185, 129, 0.16);
-      --emerald-border: rgba(52, 211, 153, 0.48);
-      --amber: #fbbf24;
-      --amber-bg: rgba(245, 158, 11, 0.16);
-      --amber-border: rgba(251, 191, 36, 0.56);
-      --coral: #fb7185;
-      --crimson: #f43f5e;
-      --crimson-bg: rgba(244, 63, 94, 0.2);
-      --crimson-border: rgba(251, 113, 133, 0.68);
+    :root{
+      --bg:#070611;
+      --card:rgba(20,17,38,0.82);
+      --card-2:rgba(32,27,60,0.9);
+      --border:rgba(196,181,253,0.22);
+      --text:#f5f3ff;
+      --muted:#b7b1d4;
+      --accent:#a855f7;
+      --accent-2:#38bdf8;
+      --ok:#22c55e;
+      --warn:#f59e0b;
+      --err:#ef4444;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    html, body { max-width: 100%; overflow-x: clip; }
-    body {
-      background:
-        radial-gradient(circle at 12% 6%, rgba(168, 85, 247, 0.26), transparent 44%),
-        radial-gradient(circle at 86% 14%, rgba(236, 72, 153, 0.18), transparent 42%),
-        radial-gradient(circle at 78% 78%, rgba(20, 184, 166, 0.16), transparent 48%),
-        var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 0 12px 24px;
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      background:radial-gradient(circle at 20% 0%,rgba(168,85,247,.25),transparent 45%),
+                 radial-gradient(circle at 85% 15%,rgba(56,189,248,.18),transparent 45%),
+                 var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      padding:14px;
     }
-
-    /* Sticky Header */
-    header.sticky-header {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      margin: 0 -12px 14px;
-      padding: 10px 14px;
-      background: rgba(18, 14, 32, 0.9);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    .app{max-width:560px;margin:0 auto}
+    header{
+      position:sticky;top:0;z-index:20;
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:12px 14px;margin-bottom:14px;
+      background:rgba(10,8,22,0.88);backdrop-filter:blur(12px);
+      border:1px solid var(--border);border-radius:16px;
     }
-    .sticky-inner {
-      max-width: 1060px; margin: 0 auto;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    .brand{font-weight:900;letter-spacing:.6px;font-size:1.05rem}
+    .brand span{color:var(--accent-2)}
+    .lang-bar{display:flex;gap:6px}
+    .lang-btn{
+      background:var(--card-2);color:var(--text);border:1px solid var(--border);
+      padding:6px 10px;border-radius:10px;font-size:.78rem;font-weight:700;cursor:pointer;
     }
-    .brand-top { display: flex; align-items: center; gap: 9px; }
-    .eq-badge {
-      width: 34px; height: 34px; border-radius: 11px;
-      display: grid; place-items: center; flex-shrink: 0;
-      background: linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(20, 184, 166, 0.18));
-      border: 1px solid rgba(196, 181, 253, 0.42);
-      box-shadow: 0 0 16px rgba(139, 92, 246, 0.28);
+    .lang-btn.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+    .hero{
+      background:var(--card);border:1px solid var(--border);border-radius:20px;
+      padding:16px;margin-bottom:14px;
     }
-    .brand-top h1 {
-      font-size: 1.24rem; font-weight: 800; letter-spacing: 0.5px;
-      background: linear-gradient(90deg, #ffffff 0%, #ddd6fe 55%, #67e8f9 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    .hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .hero h1{font-size:1.25rem;font-weight:900}
+    .hero p{color:var(--muted);font-size:.88rem;margin-top:4px}
+    .contact-links{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+    .chip{
+      text-decoration:none;color:var(--text);background:var(--card-2);
+      border:1px solid var(--border);padding:7px 12px;border-radius:999px;
+      font-size:.82rem;font-weight:700;
     }
-    .mode-switch {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 7px 13px; border-radius: 999px;
-      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase;
-      background: rgba(139, 92, 246, 0.18); color: #e9d5ff;
-      border: 1px solid rgba(196, 181, 253, 0.45);
-      box-shadow: 0 0 14px rgba(139, 92, 246, 0.22);
+    .gif-strip{
+      display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:10px;margin-top:12px;
     }
-
-    .container { width: 100%; max-width: 1060px; margin: 0 auto; min-width: 0; }
-
-    .glass-card {
-      background: var(--card);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px;
-      min-width: 0;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+    .gif-thumb{
+      position:relative;height:118px;border-radius:14px;overflow:hidden;
+      border:1px solid var(--border);background:var(--card-2);cursor:pointer;padding:0;
     }
-
-    section.hero { margin-bottom: 14px; }
-    .hero p { color: var(--muted); font-size: 0.9rem; }
-    .contact-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 0.8rem; padding: 7px 12px; border-radius: 999px; text-decoration: none;
-      border: 1px solid var(--border); color: var(--text); background: var(--card-2); font-weight: 600;
+    .gif-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .gif-tag{
+      position:absolute;bottom:8px;inset-inline-start:8px;
+      padding:2px 8px;border-radius:999px;font-size:.68rem;font-weight:800;
+      background:rgba(7,6,17,.75);border:1px solid rgba(196,181,253,.45);
+      color:#f5f3ff;backdrop-filter:blur(6px);
     }
-    .pill.ig { border-color: rgba(244, 114, 182, 0.4); }
-    .pill.tel { border-color: rgba(56, 189, 248, 0.4); }
-    .pill.wa { border-color: rgba(52, 211, 153, 0.45); }
-
-    .lang-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-    .lang-chip {
-      padding: 9px 8px; border-radius: 12px; font-weight: 700; font-size: 0.85rem;
-      background: var(--card-2); border: 1px solid var(--border); color: var(--muted);
-      cursor: pointer; touch-action: manipulation;
+    .card{
+      background:var(--card);border:1px solid var(--border);border-radius:20px;
+      padding:16px;margin-bottom:14px;
     }
-    .lang-chip.active {
-      background: linear-gradient(135deg, rgba(139, 92, 246, 0.34), rgba(20, 184, 166, 0.16));
-      border-color: var(--mauve-bright); color: #fff;
+    .field{margin-bottom:12px}
+    .field label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:700}
+    .input{
+      width:100%;padding:12px 13px;border-radius:12px;
+      background:var(--card-2);color:var(--text);border:1px solid var(--border);
+      font-size:.95rem;outline:none;
     }
-
-    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
-    .live-pill {
-      margin-inline-start: auto;
-      padding: 5px 11px; border-radius: 999px; font-weight: 700; font-size: 0.75rem;
-      background: rgba(20, 184, 166, 0.14); border: 1px solid rgba(45, 212, 191, 0.45); color: #5eead4;
+    .input:focus{border-color:var(--accent-2)}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .btn{
+      width:100%;padding:13px 16px;border-radius:14px;border:0;
+      font-weight:800;font-size:.95rem;cursor:pointer;color:#fff;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
     }
-
-    .grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
-    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
-
-    .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .cal-header h2 { font-size: 1.18rem; font-weight: 700; }
-    .cal-nav { display: flex; gap: 8px; }
-    .cal-nav button { width: 42px; height: 38px; padding: 0; border-radius: 12px; }
-
-    .weekdays, .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; width: 100%; }
-    .weekdays div { text-align: center; font-size: 0.75rem; color: var(--muted); font-weight: 700; padding-bottom: 6px; }
-    .day {
-      min-width: 0; height: 58px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--card-2); display: flex; flex-direction: column; align-items: center;
-      justify-content: center; cursor: pointer; padding: 3px;
+    .btn-outline{
+      background:transparent;color:var(--text);border:1px solid var(--border);
+      padding:10px 14px;border-radius:12px;font-weight:700;cursor:pointer;
     }
-    .day.empty { background: transparent; border: none; cursor: default; }
-    .day.selected { outline: 2px solid var(--mauve-bright); box-shadow: 0 0 14px rgba(196, 181, 253, 0.35); }
-    .day .num { font-weight: 700; font-size: 0.94rem; line-height: 1.1; }
-    .day .status { font-size: 0.54rem; font-weight: 800; margin-top: 3px; text-transform: uppercase; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .day.free { background: var(--emerald-bg); border-color: var(--emerald-border); color: var(--emerald); }
-    .day.pending { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
-    .day.booked { background: var(--crimson-bg); border-color: var(--crimson-border); color: var(--coral); }
-
-    .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; font-size: 0.78rem; color: var(--muted); }
-    .legend span { display: inline-flex; align-items: center; gap: 6px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-    .dot.free { background: var(--emerald); }
-    .dot.pending { background: var(--amber); }
-    .dot.booked { background: var(--crimson); }
-
-    /* Form Card Header */
-    .form-card-head {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-      padding-bottom: 12px; margin-bottom: 14px;
-      border-bottom: 1px solid rgba(167, 139, 250, 0.18);
+    .status{margin-top:10px;font-size:.88rem;min-height:20px}
+    .bookings-list{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+    .booking-item{
+      background:var(--card-2);border:1px solid var(--border);border-radius:14px;
+      padding:12px;font-size:.88rem;
     }
-    .date-title-wrap { display: inline-flex; align-items: center; gap: 8px; }
-    .date-title-wrap svg { color: var(--mauve-bright); flex-shrink: 0; }
-    .panel-title { font-size: 1.14rem; font-weight: 800; }
-    .status-chip {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 0.78rem; font-weight: 800; padding: 5px 12px; border-radius: 999px;
+    .booking-top{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+    .badge{padding:2px 8px;border-radius:999px;font-size:.72rem}
+    .badge.pending{background:rgba(245,158,11,.2);color:#fcd34d}
+    .badge.approved{background:rgba(34,197,94,.2);color:#86efac}
+    .modal-bg{
+      position:fixed;inset:0;background:rgba(0,0,0,.75);
+      display:none;align-items:center;justify-content:center;padding:16px;z-index:50;
     }
-    .status-chip::before { content: "•"; font-size: 1rem; line-height: 0; }
-    .status-chip.free { background: var(--emerald-bg); color: var(--emerald); border: 1px solid var(--emerald-border); }
-    .status-chip.pending { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
-    .status-chip.booked { background: var(--crimson-bg); color: var(--coral); border: 1px solid var(--crimson-border); }
-
-    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 520px) { .form-row-2 { grid-template-columns: 1fr; } }
-    .form-group { margin-bottom: 12px; }
-    label {
-      display: flex; align-items: center; gap: 6px;
-      font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-weight: 600;
+    .modal-bg.open{display:flex}
+    .modal{
+      width:100%;max-width:420px;background:#141126;border:1px solid var(--border);
+      border-radius:18px;padding:18px;
     }
-
-    .input-wrap { position: relative; display: flex; align-items: center; }
-    .input-icon {
-      position: absolute; inset-inline-start: 12px;
-      font-size: 0.95rem; pointer-events: none; opacity: 0.9; z-index: 1;
-    }
-    .input-icon-pair {
-      position: absolute; inset-inline-start: 11px;
-      display: inline-flex; align-items: center; gap: 3px;
-      font-size: 0.85rem; pointer-events: none; z-index: 1;
-    }
-    input, select, textarea {
-      width: 100%; background: var(--card-2); border: 1px solid var(--border);
-      color: var(--text); border-radius: 13px; padding: 11px 12px; font-size: 0.92rem;
-      transition: border-color 0.16s, box-shadow 0.16s;
-    }
-    .has-icon input, .has-icon select { padding-inline-start: 36px; }
-    .has-pair-icon input { padding-inline-start: 54px; }
-    select {
-      appearance: none; -webkit-appearance: none;
-      padding-inline-end: 34px;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23c4b5fd' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 11px center;
-    }
-    html[dir="rtl"] select { background-position: left 11px center; }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: rgba(196, 181, 253, 0.85);
-      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.24), 0 0 18px rgba(139, 92, 246, 0.22);
-    }
-    input:disabled, select:disabled { opacity: 0.4; cursor: not-allowed; }
-    .sub-box { margin-top: 8px; padding: 10px; border-radius: 12px; background: rgba(139, 92, 246, 0.1); border: 1px dashed rgba(196, 181, 253, 0.5); }
-
-    button {
-      cursor: pointer; border: none; border-radius: 13px; padding: 11px 15px;
-      font-weight: 700; font-size: 0.9rem; transition: 0.16s; touch-action: manipulation;
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    }
-    .btn-row { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
-    .btn-neon-primary {
-      background: linear-gradient(135deg, #9333ea 0%, #7c3aed 52%, #4f46e5 100%);
-      color: #fff;
-      border: 1px solid rgba(216, 180, 254, 0.55);
-      box-shadow: 0 0 24px rgba(139, 92, 246, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    }
-    .btn-wa-glass {
-      background: rgba(16, 185, 129, 0.10);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(52, 211, 153, 0.42);
-      color: #d1fae5;
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.14);
-    }
-    .btn-outline { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
-    .btn-action-booked {
-      width: 100%; padding: 11px 14px;
-      background: linear-gradient(135deg, rgba(244, 63, 94, 0.32), rgba(190, 18, 60, 0.25));
-      border: 1px solid var(--crimson-border); color: #fecdd3;
-    }
-    .btn-action-pending {
-      width: 100%; padding: 11px 14px;
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.26), rgba(146, 64, 14, 0.25));
-      border: 1px solid var(--amber-border); color: #fde68a;
-    }
-    .btn-action-free {
-      width: 100%; padding: 11px 14px;
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(5, 150, 105, 0.22));
-      border: 1px solid var(--emerald-border); color: #a7f3d0;
-    }
-    .btn-success { background: var(--emerald-bg); color: var(--emerald); border: 1px solid var(--emerald-border); }
-    .btn-danger { background: var(--crimson-bg); color: var(--coral); border: 1px solid var(--crimson-border); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    /* Admin panel */
-    .admin-date-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 15px; padding: 12px; margin: 10px 0; }
-    .admin-date-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 9px; }
-    .utility-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
-    .utility-row button { padding: 8px 8px; font-size: 0.76rem; }
-    @media (max-width: 520px) { .utility-row { grid-template-columns: 1fr; } }
-    .folder-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .folder-tab { padding: 10px; border-radius: 13px; font-size: 0.82rem; font-weight: 700; background: var(--card-2); border: 1px solid var(--border); color: var(--muted); }
-    .folder-tab.active.pending-tab { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
-    .folder-tab.active.booked-tab { background: var(--crimson-bg); border-color: var(--crimson-border); color: var(--coral); }
-    .folder-panel { margin-top: 10px; border: 1px solid var(--border); border-radius: 16px; background: rgba(12, 9, 24, 0.65); padding: 10px; display: flex; flex-direction: column; gap: 10px; max-height: 460px; overflow-y: auto; }
-    .req-item { background: var(--card); border: 1px solid var(--border); border-radius: 15px; padding: 13px; }
-    .req-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .status-tag { font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
-    .status-tag.booked { background: var(--crimson-bg); color: var(--coral); border: 1px solid var(--crimson-border); }
-    .status-tag.pending { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
-    .status-tag.rejected { background: rgba(148, 163, 184, 0.16); color: var(--muted); border: 1px solid rgba(148, 163, 184, 0.35); }
-    .meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.83rem; color: var(--muted); margin-bottom: 5px; }
-    .meta-row strong { color: var(--text); }
-    .contact-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; text-decoration: none; background: rgba(20, 184, 166, 0.15); border: 1px solid rgba(45, 212, 191, 0.45); color: #5eead4; }
-    .req-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
-    .req-actions button { padding: 6px 11px; font-size: 0.78rem; }
-    .private-note-box { margin-top: 11px; padding-top: 10px; border-top: 1px dashed rgba(167, 139, 250, 0.28); }
-    .private-note-box textarea { min-height: 62px; resize: vertical; font-size: 0.83rem; background: rgba(15, 12, 30, 0.88); }
-    .note-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 7px; }
-    .btn-save-note { margin-inline-start: auto; padding: 7px 13px; font-size: 0.78rem; background: linear-gradient(135deg, #7c3aed, #4f46e5); color: #fff; }
-    .note-saved { font-size: 0.75rem; color: var(--emerald); }
-
-    .locked-banner { display: none; margin-bottom: 12px; padding: 10px 12px; border-radius: 12px; background: var(--crimson-bg); border: 1px solid var(--crimson-border); color: var(--coral); font-size: 0.84rem; font-weight: 600; }
-    .locked-banner.show { display: block; }
-    .toast { margin-top: 12px; padding: 10px 12px; border-radius: 12px; font-size: 0.84rem; display: none; }
-    .toast.show { display: block; }
-    .toast.ok { background: var(--mauve-soft); color: var(--mauve-bright); border: 1px solid var(--mauve); }
-    .toast.err { background: var(--crimson-bg); color: var(--coral); border: 1px solid var(--crimson-border); }
-
-    .modal-bg { position: fixed; inset: 0; background: rgba(5, 4, 14, 0.82); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 1100; }
-    .modal-bg.open { display: flex; }
-    .modal { background: linear-gradient(160deg, rgba(27, 21, 52, 0.94), rgba(14, 12, 28, 0.96)); border: 1px solid rgba(167, 139, 250, 0.36); border-radius: 22px; padding: 24px; width: 100%; max-width: 390px; }
-    .modal h3 { margin-bottom: 12px; color: var(--mauve-bright); }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
-
-    .sent-modal { text-align: center; }
-    .sent-check { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 999px; display: grid; place-items: center; background: rgba(16, 185, 129, 0.14); border: 2px solid rgba(52, 211, 153, 0.72); color: var(--emerald); }
-    .sent-title { font-size: 1.45rem; font-weight: 800; color: #fff; margin-bottom: 8px; }
-    .sent-msg { font-size: 0.92rem; color: var(--muted); line-height: 1.5; margin-bottom: 14px; }
-    .sent-summary { padding: 11px 14px; border-radius: 14px; margin-bottom: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(167, 139, 250, 0.28); font-size: 0.84rem; color: #e9d5ff; }
-    .sent-channels { font-size: 0.8rem; color: var(--muted); margin-bottom: 16px; }
-    .btn-sent-ok { width: 100%; padding: 13px 16px; border-radius: 16px; font-size: 0.98rem; font-weight: 800; background: linear-gradient(135deg, #10b981, #0ea5e9); color: #fff; }
+    .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+    .admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .admin-note{width:100%;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bg);color:var(--text);border:1px solid var(--border)}
   </style>
 </head>
 <body>
-  <header class="sticky-header">
-    <div class="sticky-inner">
-      <div class="brand-top">
-        <span class="eq-badge" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e9d5ff" stroke-width="2.3" stroke-linecap="round">
-            <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
-          </svg>
-        </span>
-        <h1>DJ SLOUNN</h1>
-      </div>
-      <span id="modeBadge" class="mode-switch">VUE VISITEUR</span>
-    </div>
-  </header>
-
-  <div class="container">
-    <section class="glass-card hero">
-      <p id="brandSub">Disponibilité en direct & calendrier de réservation</p>
-      <div class="contact-links">
-        <a class="pill ig" href="https://instagram.com/dj_slounn" target="_blank" rel="noopener">IG: @dj_slounn</a>
-        <a class="pill tel" href="tel:+21695892454">Tel: 95 892 454</a>
-        <a class="pill wa" id="headerWaLink" href="https://wa.me/21695892454" target="_blank" rel="noopener">WhatsApp</a>
-      </div>
+  <div class="app">
+    <header>
+      <div class="brand">DJ <span>SLOUNN</span></div>
       <div class="lang-bar">
-        <button type="button" class="lang-chip active" data-lang="fr" onclick="setLang('fr')">Français</button>
-        <button type="button" class="lang-chip" data-lang="en" onclick="setLang('en')">English</button>
-        <button type="button" class="lang-chip" data-lang="ar" onclick="setLang('ar')">العربية</button>
+        <button class="lang-btn active" data-lang="fr" onclick="setLang('fr')">FR</button>
+        <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" data-lang="ar" onclick="setLang('ar')">AR</button>
       </div>
-      <div class="hero-actions">
-        <button type="button" id="adminToggleBtn" class="btn-outline">Connexion Admin</button>
-        <span id="syncText" class="live-pill">En direct • 0</span>
+    </header>
+
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <h1 id="t_title">Booking DJ SLOUNN</h1>
+          <p id="t_sub">Clubs • Events • Private Parties • Tunisia</p>
+        </div>
+        <button class="btn-outline" onclick="openAdminModal()" id="t_admin_btn">Admin</button>
+      </div>
+      <div class="contact-links">
+        <a class="chip" href="https://wa.me/21695892454" target="_blank" rel="noopener">WhatsApp +216 95 892 454</a>
+        <a class="chip" href="https://instagram.com/dj_slounn" target="_blank" rel="noopener">IG @dj_slounn</a>
+      </div>
+
+      <div class="gif-strip">
+        <button type="button" class="gif-thumb" onclick="openGifPreview('assets/gif1.gif', 'DJ SLOUNN • Vibe 01')">
+          <img src="assets/gif1.gif" alt="DJ SLOUNN GIF 1" loading="lazy" />
+          <span class="gif-tag">GIF 01</span>
+        </button>
+        <button type="button" class="gif-thumb" onclick="openGifPreview('assets/gif2.gif', 'DJ SLOUNN • Vibe 02')">
+          <img src="assets/gif2.gif" alt="DJ SLOUNN GIF 2" loading="lazy" />
+          <span class="gif-tag">GIF 02</span>
+        </button>
       </div>
     </section>
 
-    <div class="grid">
-      <div class="glass-card">
-        <div class="cal-header">
-          <h2 id="monthLabel">décembre 2026</h2>
-          <div class="cal-nav">
-            <button type="button" class="btn-outline" id="prevMonthBtn">&lsaquo;</button>
-            <button type="button" class="btn-outline" id="nextMonthBtn">&rsaquo;</button>
-          </div>
+    <form class="card" id="bookingForm" onsubmit="submitBooking(event)">
+      <div class="field">
+        <label id="l_name">👤 Nom / Organisateur</label>
+        <input class="input" id="client_name" required placeholder="Ex: K-Club / Ahmed" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label id="l_date">📅 Date</label>
+          <input class="input" type="date" id="event_date" required />
         </div>
-        <div id="weekdays" class="weekdays"></div>
-        <div id="calendarDays" class="days"></div>
-        <div class="legend">
-          <span><i class="dot free"></i> <span id="legFree">LIBRE</span></span>
-          <span id="legPendingWrap" style="display:none;"><i class="dot pending"></i> <span id="legPending">EN ATTENTE</span></span>
-          <span><i class="dot booked"></i> <span id="legBooked">RÉSERVÉ</span></span>
+        <div class="field">
+          <label id="l_time">🕒 Heure</label>
+          <input class="input" type="time" id="event_time" required />
         </div>
       </div>
-
-      <div class="glass-card">
-        <div id="visitorPanel">
-          <div class="form-card-head">
-            <div class="date-title-wrap">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-              </svg>
-              <h2 class="panel-title" id="selectedDateLabel">sam. 19 déc. 2026</h2>
-            </div>
-            <span id="selectedDateStatus" class="status-chip free">Libre</span>
-          </div>
-
-          <div id="lockedBanner" class="locked-banner"></div>
-
-          <form id="bookingForm">
-            <div class="form-group">
-              <label for="clientName" id="lblName">Nom</label>
-              <div class="input-wrap has-icon">
-                <span class="input-icon" aria-hidden="true">👤</span>
-                <input id="clientName" type="text" placeholder="Ahmed, Meryem..." required />
-              </div>
-            </div>
-
-            <div class="form-row-2">
-              <div class="form-group">
-                <label for="startTime" id="lblTime">Heure de début</label>
-                <div class="input-wrap has-icon">
-                  <span class="input-icon" aria-hidden="true">🕒</span>
-                  <input id="startTime" type="time" value="21:00" required />
-                </div>
-              </div>
-              <div class="form-group">
-                <label for="eventType" id="lblEventType">Type d'Event</label>
-                <div class="input-wrap has-icon">
-                  <span class="input-icon" aria-hidden="true">🎉</span>
-                  <select id="eventType" required></select>
-                </div>
-              </div>
-            </div>
-
-            <div id="otherEventBox" class="sub-box form-group" style="display:none;">
-              <label for="otherEventInput" id="lblOtherEvent">Précisez l'Event (Autre)</label>
-              <input id="otherEventInput" type="text" placeholder="Soutenance, Pool party..." />
-            </div>
-
-            <div class="form-group">
-              <label for="placeSelect" id="lblPlace">Lieu</label>
-              <div class="input-wrap has-icon">
-                <span class="input-icon" aria-hidden="true">📍</span>
-                <select id="placeSelect" required></select>
-              </div>
-              <div id="otherPlaceBox" class="sub-box" style="display:none;">
-                <label for="otherPlaceInput" id="lblOtherPlace">Autre Place</label>
-                <input id="otherPlaceInput" type="text" placeholder="Sousse, Monastir, Mahdia..." />
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="clientContact" id="lblContact">Téléphone ou Instagram</label>
-              <div class="input-wrap has-pair-icon">
-                <span class="input-icon-pair" aria-hidden="true"><span>📞</span><span>📸</span></span>
-                <input id="clientContact" type="text" placeholder="+216 ... / @pseudo" required />
-              </div>
-            </div>
-
-            <div class="btn-row">
-              <button type="submit" class="btn-neon-primary" id="submitBtn">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-                </svg>
-                <span id="submitBtnText">Demander cette date</span>
-              </button>
-              <button type="button" class="btn-wa-glass" id="waQuickBtn">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
-                </svg>
-                <span id="waQuickBtnText">Envoyer via WhatsApp</span>
-              </button>
-            </div>
-          </form>
-          <div id="toast" class="toast"></div>
+      <div class="grid-2">
+        <div class="field">
+          <label id="l_type">🎉 Type</label>
+          <input class="input" id="event_type" required placeholder="Club / Wedding / Birthday" />
         </div>
-
-        <div id="adminPanel" style="display:none;">
-          <h2 class="panel-title" id="adminTitle">Tableau Admin</h2>
-          <div class="admin-date-box">
-            <strong id="adminSelectedDateLabel">sam. 19 déc. 2026</strong>
-            <div class="admin-date-actions">
-              <button type="button" class="btn-action-booked" id="adminBookDateBtn">Marquer Réservé</button>
-              <button type="button" class="btn-action-pending" id="adminPendingDateBtn">Marquer En attente</button>
-              <button type="button" class="btn-action-free" id="adminFreeDateBtn">Libérer (Libre)</button>
-            </div>
-            <div id="adminDateInspector" style="margin-top:9px; font-size:0.8rem; color:var(--muted);"></div>
-          </div>
-
-          <div class="utility-row">
-            <button type="button" class="btn-outline" id="refreshAdminBtn">Actualiser</button>
-            <button type="button" class="btn-outline" id="exportNotesBtn">Exporter Notes</button>
-            <button type="button" class="btn-outline" id="importNotesBtn">Importer Notes</button>
-          </div>
-
-          <div class="folder-tabs">
-            <button type="button" class="folder-tab pending-tab active" id="tabPending">
-              <span id="pendingTabLabel">En attente</span> (<span id="pendingCount">0</span>)
-            </button>
-            <button type="button" class="folder-tab booked-tab" id="tabBooked">
-              <span id="bookedTabLabel">Réservé</span> (<span id="bookedCount">0</span>)
-            </button>
-          </div>
-
-          <div id="folderList" class="folder-panel"></div>
-          <div id="adminToast" class="toast"></div>
+        <div class="field">
+          <label id="l_loc">📍 Lieu</label>
+          <input class="input" id="location" required placeholder="Sousse / Monastir" />
         </div>
       </div>
-    </div>
+      <div class="field">
+        <label id="l_contact">📞 Téléphone / Instagram</label>
+        <input class="input" id="contact" required placeholder="+216 ... ou @handle" />
+      </div>
+      <button class="btn" type="submit" id="t_submit">Envoyer la demande</button>
+      <div class="status" id="formStatus"></div>
+    </form>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <h2 style="font-size:1rem;font-weight:800" id="t_bookings">Réservations</h2>
+        <div id="adminControls" style="display:none;gap:6px;flex-wrap:wrap">
+          <button class="btn-outline" onclick="exportJson()">Export JSON</button>
+          <button class="btn-outline" onclick="logoutAdmin()">Logout</button>
+        </div>
+      </div>
+      <div class="bookings-list" id="bookingsList"></div>
+    </section>
   </div>
 
-  <div id="sentModal" class="modal-bg">
-    <div class="modal sent-modal">
-      <div class="sent-check" aria-hidden="true">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="20 6 9 17 4 12"></polyline>
-        </svg>
-      </div>
-      <div class="sent-title" id="sentModalTitle">Message envoyé !</div>
-      <p class="sent-msg" id="sentModalMsg">Votre demande ont bien été transmis à DJ SLOUNN.</p>
-      <div class="sent-summary" id="sentModalSummary"></div>
-      <div class="sent-channels" id="sentModalChannels">Réponse rapide via WhatsApp / IG</div>
-      <button type="button" class="btn-sent-ok" id="sentModalOkBtn">OK, super</button>
-    </div>
-  </div>
-
-  <div id="loginModal" class="modal-bg">
-    <div class="modal">
-      <h3 id="loginTitle">Connexion Admin</h3>
-      <div class="form-group">
-        <label for="adminPassInput" id="lblPass">Mot de passe</label>
-        <input id="adminPassInput" type="password" />
-      </div>
-      <div id="loginErr" style="color:var(--coral); font-size:0.82rem; display:none;">Mot de passe incorrect</div>
+  <!-- GIF Preview Modal -->
+  <div id="gifModal" class="modal-bg" onclick="if(event.target===this)closeGifPreview()">
+    <div class="modal" style="max-width:460px;padding:16px;">
+      <h3 id="gifModalTitle" style="margin-bottom:10px;">DJ SLOUNN</h3>
+      <img id="gifModalImg" src="" alt="" style="width:100%;max-height:65vh;object-fit:contain;border-radius:14px;display:block;" />
       <div class="modal-actions">
-        <button type="button" class="btn-outline" id="cancelLoginBtn">Annuler</button>
-        <button type="button" class="btn-neon-primary" id="confirmLoginBtn">Connexion</button>
+        <button type="button" class="btn-outline" onclick="closeGifPreview()" id="t_close_gif">Fermer</button>
       </div>
     </div>
   </div>
 
-  <div id="notesModal" class="modal-bg">
+  <!-- Admin Modal -->
+  <div id="adminModal" class="modal-bg" onclick="if(event.target===this)closeAdminModal()">
     <div class="modal">
-      <h3 id="notesModalTitle">Notes Privées</h3>
-      <div class="form-group">
-        <textarea id="notesJsonArea" style="min-height:150px; font-family:monospace; font-size:0.78rem;"></textarea>
-      </div>
+      <h3 style="margin-bottom:10px">Admin Login</h3>
+      <input class="input" type="password" id="adminPassInput" placeholder="Mot de passe" />
+      <div class="status" id="adminErr"></div>
       <div class="modal-actions">
-        <button type="button" class="btn-outline" id="closeNotesModalBtn">Fermer</button>
-        <button type="button" class="btn-neon-primary" id="applyImportNotesBtn" style="display:none;">Importer</button>
+        <button type="button" class="btn-outline" onclick="closeAdminModal()">Annuler</button>
+        <button type="button" class="btn" style="width:auto" onclick="loginAdmin()">Valider</button>
       </div>
     </div>
   </div>
 
   <script>
     const SUPABASE_URL = "https://wujdygkcjkihqypubmid.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_vULbsSGONSSO8uXzlfI8CQ_mn35Lp5G";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
     const ADMIN_PASS = "3ASBALIK";
-    const WHATSAPP_NUMBER = "21695892454";
-    const NOTES_STORAGE_KEY = "DJ_SLOUNN_ADMIN_NOTES_V1";
-    const HEADERS = { "apikey": SUPABASE_KEY, "Content-Type": "application/json" };
-
-    const PLACES = ["Lamta", "Sayada", "Bouhjar", "Kasr Hlel", "Moknin", "Ksiba"];
-    const EVENTS = ["Soirée BAC", "Fiançailles", "Anniversaire", "Gala", "Autre"];
 
     const I18N = {
-      fr: {
-        dir: "ltr", locale: "fr-FR",
-        sub: "Disponibilité en direct & calendrier de réservation",
-        wa: "WhatsApp", visitorBadge: "VUE VISITEUR", adminBadge: "ADMINISTRATEUR",
-        adminLogin: "Connexion Admin", adminLogout: "Déconnexion",
-        weekdays: ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"],
-        free: "LIBRE", pending: "EN ATTENTE", booked: "RÉSERVÉ",
-        freeLbl: "Libre", pendingLbl: "En attente", bookedLbl: "Réservé",
-        bookedMsg: "Cette journée est réservée. Impossible de réserver ou d'écrire.",
-        lblName: "Nom", phName: "Ahmed, Meryem...",
-        lblTime: "Heure de début", lblEventType: "Type d'Event",
-        lblOtherEvent: "Précisez l'Event (Autre)", phOtherEvent: "Soutenance, Pool party...",
-        lblPlace: "Lieu", otherPlaceOption: "Autre Place",
-        lblOtherPlace: "Autre Place (écrivez votre lieu)", phOtherPlace: "Sousse, Monastir, Mahdia...",
-        lblContact: "Téléphone ou Instagram", phContact: "+216 ... / @pseudo",
-        submit: "Demander cette date", sending: "Envoi...", waBtn: "Envoyer via WhatsApp",
-        sentTitle: "Message envoyé !", sentMsg: "Votre demande ont bien été transmis à DJ SLOUNN.",
-        sentChannels: "Réponse rapide via WhatsApp / IG", sentOkBtn: "OK, super",
-        sentErr: "Erreur d'envoi. Utilisez WhatsApp.",
-        needOtherEvent: "Veuillez préciser le type d'Event dans Autre.",
-        needOtherPlace: "Veuillez écrire votre lieu dans Autre Place.",
-        adminTitle: "Tableau Admin", bookDate: "Marquer Réservé", pendingDate: "Marquer En attente", freeDate: "Libérer (Libre)",
-        confirmFree: "Supprimer toutes les réservations de cette date ?", confirmDel: "Supprimer cette demande ?",
-        pendingFolder: "En attente", bookedFolder: "Réservé", noDateRecord: "Aucun enregistrement sur cette date.",
-        refresh: "Actualiser", exportNotes: "Exporter Notes", importNotes: "Importer Notes",
-        exportTitle: "Exporter Notes (JSON)", importTitle: "Importer Notes (JSON)",
-        importOk: "Notes importées !", importErr: "JSON invalide.",
-        noteLbl: "Note privée (Admin seulement)", notePh: "Prix, acompte, matériel, remarques...",
-        saveNote: "Enregistrer note", noteSaved: "Enregistrée (privé)",
-        noReq: "Aucun dossier ici.", approve: "Valider", reject: "Refuser", del: "Supprimer", appelerWa: "Appeler / WhatsApp",
-        loginTitle: "Connexion Admin", lblPass: "Mot de passe", wrongPass: "Mot de passe incorrect",
-        cancel: "Annuler", close: "Fermer", login: "Connexion",
-        synced: "En direct", syncErr: "Erreur de synchro", actionErr: "Vérifiez les droits SQL.",
-        detailsLbl: "Détails", nameLbl: "Nom", contactLbl: "Contact",
-        waMsg: (date, time, type, place, name, contact) =>
-          `Salam DJ SLOUNN ! Réservation pour le ${date}.\nHeure : ${time}\nEvent : ${type}\nLieu : ${place}\nNom : ${name}\nContact : ${contact}`
-      },
-      en: {
-        dir: "ltr", locale: "en-US",
-        sub: "Live Availability & Booking Calendar",
-        wa: "WhatsApp", visitorBadge: "VISITOR VIEW", adminBadge: "ADMINISTRATOR",
-        adminLogin: "Admin Login", adminLogout: "Logout Admin",
-        weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-        free: "FREE", pending: "PENDING", booked: "BOOKED",
-        freeLbl: "Free", pendingLbl: "Pending", bookedLbl: "Booked",
-        bookedMsg: "This day is booked. Booking and typing are disabled.",
-        lblName: "Name", phName: "Ahmed, Meryem...",
-        lblTime: "Start Time", lblEventType: "Event Type",
-        lblOtherEvent: "Specify Event (Other)", phOtherEvent: "Graduation, Pool party...",
-        lblPlace: "Place", otherPlaceOption: "Other Place",
-        lblOtherPlace: "Other Place (type your location)", phOtherPlace: "Sousse, Monastir, Mahdia...",
-        lblContact: "Phone or Instagram", phContact: "+216 ... / @username",
-        submit: "Request This Date", sending: "Sending...", waBtn: "Send via WhatsApp",
-        sentTitle: "Message sent!", sentMsg: "Votre demande ont bien été transmis à DJ SLOUNN.",
-        sentChannels: "Fast reply via WhatsApp / IG", sentOkBtn: "OK, great",
-        sentErr: "Error saving. Try WhatsApp.",
-        needOtherEvent: "Please specify the event type in Other.",
-        needOtherPlace: "Please type your location in Other Place.",
-        adminTitle: "Admin Dashboard", bookDate: "Mark Booked", pendingDate: "Mark Pending", freeDate: "Set Free",
-        confirmFree: "Remove all bookings on this date?", confirmDel: "Delete this request?",
-        pendingFolder: "Pending", bookedFolder: "Booked", noDateRecord: "No record on this date.",
-        refresh: "Refresh", exportNotes: "Export Notes", importNotes: "Import Notes",
-        exportTitle: "Export Notes (JSON)", importTitle: "Import Notes (JSON)",
-        importOk: "Notes imported!", importErr: "Invalid JSON.",
-        noteLbl: "Private note (Admin only)", notePh: "Price, deposit, gear, remarks...",
-        saveNote: "Save note", noteSaved: "Saved (private)",
-        noReq: "No folders here.", approve: "Approve", reject: "Reject", del: "Delete", appelerWa: "Call / WhatsApp",
-        loginTitle: "Admin Login", lblPass: "Password", wrongPass: "Incorrect password",
-        cancel: "Cancel", close: "Close", login: "Login",
-        synced: "Live", syncErr: "Sync error", actionErr: "Check SQL policies.",
-        detailsLbl: "Details", nameLbl: "Name", contactLbl: "Contact",
-        waMsg: (date, time, type, place, name, contact) =>
-          `Salam DJ SLOUNN! Booking for ${date}.\nTime: ${time}\nEvent: ${type}\nPlace: ${place}\nName: ${name}\nContact: ${contact}`
-      },
-      ar: {
-        dir: "rtl", locale: "ar-TN",
-        sub: "التوفر المباشر وتقويم الحجز",
-        wa: "واتساب", visitorBadge: "عرض الزائر", adminBadge: "الإدارة",
-        adminLogin: "دخول الإدارة", adminLogout: "خروج",
-        weekdays: ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
-        free: "متاح", pending: "قيد الانتظار", booked: "محجوز",
-        freeLbl: "متاح", pendingLbl: "قيد الانتظار", bookedLbl: "محجوز",
-        bookedMsg: "هذا اليوم محجوز ولا يمكن الحجز أو الكتابة فيه.",
-        lblName: "الاسم", phName: "أحمد، مريم...",
-        lblTime: "وقت البداية", lblEventType: "نوع الحدث",
-        lblOtherEvent: "حدد نوع الحدث (أخرى)", phOtherEvent: "تخرج، حفلة...",
-        lblPlace: "المكان", otherPlaceOption: "مكان آخر",
-        lblOtherPlace: "مكان آخر (اكتب المكان)", phOtherPlace: "سوسة، المنستير، المهدية...",
-        lblContact: "الهاتف أو إنستغرام", phContact: "+216 ... / @username",
-        submit: "طلب هذا التاريخ", sending: "جاري الإرسال...", waBtn: "إرسال عبر واتساب",
-        sentTitle: "تم إرسال الرسالة!", sentMsg: "Votre demande ont bien été transmis à DJ SLOUNN.",
-        sentChannels: "رد سريع عبر واتساب / إنستغرام", sentOkBtn: "حسناً، ممتاز",
-        sentErr: "خطأ في الحفظ، جرّب واتساب.",
-        needOtherEvent: "يرجى كتابة نوع الحدث في أخرى.",
-        needOtherPlace: "يرجى كتابة المكان في خانة مكان آخر.",
-        adminTitle: "لوحة الإدارة", bookDate: "تعيين كمحجوز", pendingDate: "تعيين قيد الانتظار", freeDate: "جعله متاحاً",
-        confirmFree: "حذف جميع حجوزات هذا التاريخ؟", confirmDel: "حذف هذا الطلب؟",
-        pendingFolder: "قيد الانتظار", bookedFolder: "محجوز", noDateRecord: "لا يوجد سجل في هذا التاريخ.",
-        refresh: "تحديث", exportNotes: "تصدير الملاحظات", importNotes: "استيراد الملاحظات",
-        exportTitle: "تصدير الملاحظات (JSON)", importTitle: "استيراد الملاحظات (JSON)",
-        importOk: "تم الاستيراد!", importErr: "JSON غير صالح.",
-        noteLbl: "ملاحظة خاصة (للإدارة فقط)", notePh: "السعر، العربون، المعدات...",
-        saveNote: "حفظ الملاحظة", noteSaved: "تم الحفظ (خاص)",
-        noReq: "لا توجد ملفات هنا.", approve: "تأكيد", reject: "رفض", del: "حذف", appelerWa: "اتصال / واتساب",
-        loginTitle: "دخول الإدارة", lblPass: "كلمة المرور", wrongPass: "كلمة المرور غير صحيحة",
-        cancel: "إلغاء", close: "إغلاق", login: "دخول",
-        synced: "مباشر", syncErr: "خطأ مزامنة", actionErr: "تحقق من صلاحيات SQL.",
-        detailsLbl: "التفاصيل", nameLbl: "الاسم", contactLbl: "التواصل",
-        waMsg: (date, time, type, place, name, contact) =>
-          `سلام DJ SLOUNN! طلب حجز ليوم ${date}.\nالوقت: ${time}\nالحدث: ${type}\nالمكان: ${place}\nالاسم: ${name}\nالتواصل: ${contact}`
-      }
+      fr:{title:"Booking DJ SLOUNN",sub:"Clubs • Events • Private Parties • Tunisia",admin:"Admin",submit:"Envoyer la demande",bookings:"Réservations",close:"Fermer",sent:"Demande envoyée !",err:"Erreur d'envoi."},
+      en:{title:"DJ SLOUNN Booking",sub:"Clubs • Events • Private Parties • Tunisia",admin:"Admin",submit:"Send Request",bookings:"Bookings",close:"Close",sent:"Request sent!",err:"Failed to send."},
+      ar:{title:"حجز DJ SLOUNN",sub:"نوادي • حفلات • مناسبات • تونس",admin:"إدارة",submit:"إرسال الطلب",bookings:"الحجوزات",close:"إغلاق",sent:"تم إرسال الطلب!",err:"حدث خطأ."}
     };
 
-    let lang = "fr";
-    let current = new Date();
-    current.setDate(1);
-    let selectedDate = formatDate(new Date());
-    let bookings = [];
+    let currentLang = "fr";
     let isAdmin = false;
-    let activeFolder = "pending";
-    let lastSyncState = "ok";
+    let bookingsCache = [];
 
-    const t = () => I18N[lang];
-
-    function loadAdminNotes() { try { return JSON.parse(localStorage.getItem(NOTES_STORAGE_KEY) || "{}"); } catch { return {}; } }
-    function saveAdminNotes(map) { localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(map)); }
-    function formatDate(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
-    function isBookedRow(b) { return b.status === "booked" || b.status === "approved"; }
-    function getDateStatus(dateStr) {
-      const matches = bookings.filter(b => b.event_date === dateStr);
-      if (matches.some(isBookedRow)) return "booked";
-      if (isAdmin && matches.some(b => b.status === "pending")) return "pending";
-      return "free";
-    }
-    function statusStripLabel(s) { return s === "booked" || s === "approved" ? t().booked : s === "pending" ? t().pending : t().free; }
-    function statusBadgeLabel(s) { return s === "booked" || s === "approved" ? t().bookedLbl : s === "pending" ? t().pendingLbl : t().freeLbl; }
-    function showToast(id, msg, type = "ok") { const el = document.getElementById(id); el.textContent = msg; el.className = `toast show ${type}`; }
-
-    function openSentPopup(dateStr, summaryText) {
-      const tr = t();
-      const dLabel = new Date(dateStr + "T00:00:00").toLocaleDateString(tr.locale, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
-      document.getElementById("sentModalTitle").textContent = tr.sentTitle;
-      document.getElementById("sentModalMsg").textContent = tr.sentMsg;
-      document.getElementById("sentModalSummary").textContent = `${dLabel} • ${summaryText}`;
-      document.getElementById("sentModalChannels").textContent = tr.sentChannels;
-      document.getElementById("sentModalOkBtn").textContent = tr.sentOkBtn;
-      document.getElementById("sentModal").classList.add("open");
+    function setLang(lang){
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.querySelectorAll(".lang-btn").forEach(b=>b.classList.toggle("active", b.dataset.lang===lang));
+      const d = I18N[lang];
+      t_title.textContent = d.title;
+      t_sub.textContent = d.sub;
+      t_admin_btn.textContent = d.admin;
+      t_submit.textContent = d.submit;
+      t_bookings.textContent = d.bookings;
+      t_close_gif.textContent = d.close;
+      renderBookings();
     }
 
-    function syncOtherEventUI() {
-      const isOther = document.getElementById("eventType").value === "Autre";
-      const box = document.getElementById("otherEventBox");
-      const input = document.getElementById("otherEventInput");
-      box.style.display = isOther ? "block" : "none";
-      input.required = isOther;
+    function openGifPreview(src, title){
+      gifModalTitle.textContent = title;
+      gifModalImg.src = src;
+      gifModal.classList.add("open");
     }
-    function syncOtherPlaceUI() {
-      const isOther = document.getElementById("placeSelect").value === "OTHER";
-      const box = document.getElementById("otherPlaceBox");
-      const input = document.getElementById("otherPlaceInput");
-      box.style.display = isOther ? "block" : "none";
-      input.required = isOther;
-    }
-    function getResolvedEvent() { const sel = document.getElementById("eventType").value; return sel === "Autre" ? document.getElementById("otherEventInput").value.trim() : sel; }
-    function getResolvedPlace() { const sel = document.getElementById("placeSelect").value; return sel === "OTHER" ? document.getElementById("otherPlaceInput").value.trim() : sel; }
-    function rebuildSelects() {
-      const evSel = document.getElementById("eventType"); const prevEv = evSel.value || EVENTS[0];
-      evSel.innerHTML = EVENTS.map(ev => `<option value="${ev}" ${ev === prevEv ? "selected" : ""}>${ev}</option>`).join("");
-      syncOtherEventUI();
-      const plSel = document.getElementById("placeSelect"); const prevPl = plSel.value || PLACES[0];
-      plSel.innerHTML = PLACES.map(p => `<option value="${p}" ${p === prevPl ? "selected" : ""}>${p}</option>`).join("") + `<option value="OTHER" ${prevPl === "OTHER" ? "selected" : ""}>${t().otherPlaceOption}</option>`;
-      syncOtherPlaceUI();
-    }
-    function setLang(chosen) { lang = I18N[chosen] ? chosen : "fr"; document.querySelectorAll(".lang-chip").forEach(c => c.classList.toggle("active", c.dataset.lang === lang)); applyLanguage(); }
-
-    function applyLanguage() {
-      const tr = t();
-      document.documentElement.lang = lang; document.documentElement.dir = tr.dir;
-      document.getElementById("brandSub").textContent = tr.sub;
-      document.getElementById("headerWaLink").textContent = tr.wa;
-      document.getElementById("legFree").textContent = tr.free;
-      document.getElementById("legPending").textContent = tr.pending;
-      document.getElementById("legPendingWrap").style.display = isAdmin ? "inline-flex" : "none";
-      document.getElementById("legBooked").textContent = tr.booked;
-      document.getElementById("lblName").textContent = tr.lblName;
-      document.getElementById("clientName").placeholder = tr.phName;
-      document.getElementById("lblTime").textContent = tr.lblTime;
-      document.getElementById("lblEventType").textContent = tr.lblEventType;
-      document.getElementById("lblOtherEvent").textContent = tr.lblOtherEvent;
-      document.getElementById("otherEventInput").placeholder = tr.phOtherEvent;
-      document.getElementById("lblPlace").textContent = tr.lblPlace;
-      document.getElementById("lblOtherPlace").textContent = tr.lblOtherPlace;
-      document.getElementById("otherPlaceInput").placeholder = tr.phOtherPlace;
-      document.getElementById("lblContact").textContent = tr.lblContact;
-      document.getElementById("clientContact").placeholder = tr.phContact;
-      document.getElementById("submitBtnText").textContent = tr.submit;
-      document.getElementById("waQuickBtnText").textContent = tr.waBtn;
-      rebuildSelects();
-
-      document.getElementById("adminTitle").textContent = tr.adminTitle;
-      document.getElementById("adminBookDateBtn").textContent = tr.bookDate;
-      document.getElementById("adminPendingDateBtn").textContent = tr.pendingDate;
-      document.getElementById("adminFreeDateBtn").textContent = tr.freeDate;
-      document.getElementById("refreshAdminBtn").textContent = tr.refresh;
-      document.getElementById("exportNotesBtn").textContent = tr.exportNotes;
-      document.getElementById("importNotesBtn").textContent = tr.importNotes;
-      document.getElementById("pendingTabLabel").textContent = tr.pendingFolder;
-      document.getElementById("bookedTabLabel").textContent = tr.bookedFolder;
-      document.getElementById("loginTitle").textContent = tr.loginTitle;
-      document.getElementById("lblPass").textContent = tr.lblPass;
-      document.getElementById("loginErr").textContent = tr.wrongPass;
-      document.getElementById("cancelLoginBtn").textContent = tr.cancel;
-      document.getElementById("closeNotesModalBtn").textContent = tr.close;
-      document.getElementById("confirmLoginBtn").textContent = tr.login;
-      document.getElementById("modeBadge").textContent = isAdmin ? tr.adminBadge : tr.visitorBadge;
-      document.getElementById("adminToggleBtn").textContent = isAdmin ? tr.adminLogout : tr.adminLogin;
-      document.getElementById("weekdays").innerHTML = tr.weekdays.map(d => `<div>${d}</div>`).join("");
-      updateSyncText(); renderCalendar(); updateSelectedPanel();
-      if (isAdmin) renderFolderPanel();
+    function closeGifPreview(){
+      gifModal.classList.remove("open");
+      gifModalImg.src = "";
     }
 
-    function updateSyncText() { document.getElementById("syncText").textContent = lastSyncState === "err" ? t().syncErr : `${t().synced} • ${bookings.length}`; }
-
-    async function loadBookings() {
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/bookings?select=*&order=event_date.asc,created_at.desc`, { headers: HEADERS });
-        if (!res.ok) throw new Error(await res.text());
-        bookings = await res.json(); lastSyncState = "ok";
-      } catch (err) { lastSyncState = "err"; console.error(err); }
-      updateSyncText(); renderCalendar(); updateSelectedPanel();
-      if (isAdmin) renderFolderPanel();
+    function openAdminModal(){ adminErr.textContent=""; adminPassInput.value=""; adminModal.classList.add("open"); }
+    function closeAdminModal(){ adminModal.classList.remove("open"); }
+    function loginAdmin(){
+      if(adminPassInput.value === ADMIN_PASS){
+        isAdmin = true;
+        adminControls.style.display = "flex";
+        closeAdminModal();
+        renderBookings();
+      } else {
+        adminErr.textContent = "Mot de passe incorrect.";
+      }
+    }
+    function logoutAdmin(){
+      isAdmin = false;
+      adminControls.style.display = "none";
+      renderBookings();
     }
 
-    async function createBooking(payload) { const res = await fetch(`${SUPABASE_URL}/rest/v1/bookings`, { method: "POST", headers: { ...HEADERS, "Prefer": "return=representation" }, body: JSON.stringify(payload) }); if (!res.ok) throw new Error(await res.text()); }
-    async function updateBookingStatus(id, status) { const res = await fetch(`${SUPABASE_URL}/rest/v1/bookings?id=eq.${id}`, { method: "PATCH", headers: { ...HEADERS, "Prefer": "return=representation" }, body: JSON.stringify({ status }) }); if (!res.ok) throw new Error(await res.text()); }
-    async function deleteBooking(id) { const res = await fetch(`${SUPABASE_URL}/rest/v1/bookings?id=eq.${id}`, { method: "DELETE", headers: HEADERS }); if (!res.ok) throw new Error(await res.text()); }
-    async function setDateStatusByAdmin(dateStr, status) {
-      const existing = bookings.filter(b => b.event_date === dateStr);
-      if (existing.length) await updateBookingStatus(existing[0].id, status);
-      else await createBooking({ event_date: dateStr, client_name: "DJ SLOUNN (Admin)", contact: "95 892 454", notes: status === "pending" ? "Marked pending" : "Booked directly", status });
-      if (status === "booked") activeFolder = "booked";
+    async function sb(path, options={}){
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+        ...options,
+        headers:{
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          "Content-Type": "application/json",
+          Prefer: "return=representation",
+          ...(options.headers || {})
+        }
+      });
+      if(!res.ok) throw new Error(await res.text());
+      return res.status === 204 ? null : res.json();
+    }
+
+    async function loadBookings(){
+      try{
+        bookingsCache = await sb("bookings?select=*&order=created_at.desc");
+      }catch{
+        bookingsCache = JSON.parse(localStorage.getItem("slounn_bookings") || "[]");
+      }
+      renderBookings();
+    }
+
+    async function submitBooking(e){
+      e.preventDefault();
+      const payload = {
+        client_name: client_name.value.trim(),
+        event_date: event_date.value,
+        event_time: event_time.value,
+        event_type: event_type.value.trim(),
+        location: location.value.trim(),
+        contact: contact.value.trim(),
+        status: "pending",
+        admin_note: ""
+      };
+      try{
+        await sb("bookings", {method:"POST", body:JSON.stringify(payload)});
+        formStatus.textContent = I18N[currentLang].sent;
+        e.target.reset();
+        await loadBookings();
+      }catch{
+        const local = JSON.parse(localStorage.getItem("slounn_bookings") || "[]");
+        payload.id = Date.now();
+        local.unshift(payload);
+        localStorage.setItem("slounn_bookings", JSON.stringify(local));
+        formStatus.textContent = I18N[currentLang].sent;
+        e.target.reset();
+        await loadBookings();
+      }
+    }
+
+    async function updateStatus(id, status){
+      try{
+        await sb(`bookings?id=eq.${encodeURIComponent(id)}`, {method:"PATCH", body:JSON.stringify({status})});
+      }catch{
+        const local = JSON.parse(localStorage.getItem("slounn_bookings") || "[]");
+        const item = local.find(x=>String(x.id)===String(id));
+        if(item) item.status = status;
+        localStorage.setItem("slounn_bookings", JSON.stringify(local));
+      }
       await loadBookings();
     }
-    async function freeDateByAdmin(dateStr) { const res = await fetch(`${SUPABASE_URL}/rest/v1/bookings?event_date=eq.${dateStr}`, { method: "DELETE", headers: HEADERS }); if (!res.ok) throw new Error(await res.text()); await loadBookings(); }
 
-    function renderCalendar() {
-      const daysEl = document.getElementById("calendarDays"); daysEl.innerHTML = "";
-      const y = current.getFullYear(), m = current.getMonth();
-      document.getElementById("monthLabel").textContent = current.toLocaleString(t().locale, { month: "long", year: "numeric" });
-      const firstDay = new Date(y, m, 1).getDay(), totalDays = new Date(y, m + 1, 0).getDate();
-      for (let i = 0; i < firstDay; i++) { const e = document.createElement("div"); e.className = "day empty"; daysEl.appendChild(e); }
-      for (let d = 1; d <= totalDays; d++) {
-        const dateStr = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        const status = getDateStatus(dateStr);
-        const cell = document.createElement("div");
-        cell.className = `day ${status} ${dateStr === selectedDate ? "selected" : ""}`;
-        cell.innerHTML = `<div class="num">${d}</div><div class="status">${statusStripLabel(status)}</div>`;
-        cell.onclick = () => { selectedDate = dateStr; renderCalendar(); updateSelectedPanel(); };
-        daysEl.appendChild(cell);
+    async function saveNote(id, note){
+      try{
+        await sb(`bookings?id=eq.${encodeURIComponent(id)}`, {method:"PATCH", body:JSON.stringify({admin_note:note})});
+      }catch{
+        const local = JSON.parse(localStorage.getItem("slounn_bookings") || "[]");
+        const item = local.find(x=>String(x.id)===String(id));
+        if(item) item.admin_note = note;
+        localStorage.setItem("slounn_bookings", JSON.stringify(local));
       }
     }
 
-    function updateSelectedPanel() {
-      const dLabel = new Date(selectedDate + "T00:00:00").toLocaleDateString(t().locale, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
-      document.getElementById("selectedDateLabel").textContent = dLabel;
-      document.getElementById("adminSelectedDateLabel").textContent = dLabel;
-      const status = getDateStatus(selectedDate);
-      const chip = document.getElementById("selectedDateStatus");
-      chip.textContent = statusBadgeLabel(status); chip.className = `status-chip ${status}`;
-      const locked = status === "booked";
-      document.getElementById("lockedBanner").textContent = t().bookedMsg;
-      document.getElementById("lockedBanner").classList.toggle("show", locked);
-      ["clientName", "startTime", "eventType", "otherEventInput", "placeSelect", "otherPlaceInput", "clientContact", "submitBtn", "waQuickBtn"].forEach(id => { document.getElementById(id).disabled = locked; });
-      if (isAdmin) renderDateInspector();
+    async function deleteBooking(id){
+      try{
+        await sb(`bookings?id=eq.${encodeURIComponent(id)}`, {method:"DELETE"});
+      }catch{
+        const local = JSON.parse(localStorage.getItem("slounn_bookings") || "[]").filter(x=>String(x.id)!==String(id));
+        localStorage.setItem("slounn_bookings", JSON.stringify(local));
+      }
+      await loadBookings();
     }
 
-    function renderDateInspector() {
-      const box = document.getElementById("adminDateInspector");
-      const matches = bookings.filter(b => b.event_date === selectedDate);
-      const notesMap = loadAdminNotes();
-      if (!matches.length) { box.textContent = t().noDateRecord; return; }
-      box.innerHTML = matches.map(b => { const note = notesMap[b.id]; return `<div style="margin-bottom:4px;"><strong>${statusBadgeLabel(b.status)}</strong> — ${b.client_name} (${b.contact})${b.notes ? ` • ${b.notes}` : ""}${note ? ` • 🔒 ${note}` : ""}</div>`; }).join("");
+    function exportJson(){
+      const blob = new Blob([JSON.stringify(bookingsCache, null, 2)], {type:"application/json"});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "dj-slounn-bookings.json";
+      a.click();
     }
 
-    function contactHref(raw) {
-      const digits = (raw || "").replace(/\D/g, "");
-      if (digits.length >= 8) return `https://wa.me/${digits.startsWith("216") ? digits : "216" + digits}`;
-      const handle = (raw || "").replace(/^@/, "").trim();
-      return handle ? `https://instagram.com/${handle}` : `https://wa.me/${WHATSAPP_NUMBER}`;
-    }
+    function esc(s){ return String(s||"").replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
 
-    function buildBookingCard(b, notesMap) {
-      const div = document.createElement("div"); div.className = "req-item";
-      const tagClass = isBookedRow(b) ? "booked" : b.status === "rejected" ? "rejected" : "pending";
-      const savedNote = notesMap[b.id] || "";
-      div.innerHTML = `
-        <div class="req-top"><strong>${b.event_date}</strong><span class="status-tag ${tagClass}">${statusBadgeLabel(b.status)}</span></div>
-        <div class="meta-row">👤 <strong>${t().nameLbl}:</strong> <span>${b.client_name}</span></div>
-        ${b.notes ? `<div class="meta-row">ⓘ <strong>${t().detailsLbl}:</strong> <span>${b.notes}</span></div>` : ""}
-        <div class="meta-row">☎ <strong>${t().contactLbl}:</strong> <span>${b.contact}</span><a class="contact-chip" href="${contactHref(b.contact)}" target="_blank" rel="noopener">${t().appelerWa}</a></div>
-        <div class="req-actions">
-          ${!isBookedRow(b) ? `<button type="button" class="btn-success" data-act="booked" data-id="${b.id}">✓ ${t().approve}</button>` : ""}
-          ${!isBookedRow(b) ? `<button type="button" class="btn-outline" data-act="rejected" data-id="${b.id}">✕ ${t().reject}</button>` : `<button type="button" class="btn-action-pending" style="width:auto;padding:6px 11px;" data-act="pending" data-id="${b.id}">${t().pendingDate}</button>`}
-          <button type="button" class="btn-danger" data-act="delete" data-id="${b.id}">🗑 ${t().del}</button>
+    function renderBookings(){
+      bookingsList.innerHTML = bookingsCache.map(b=>`
+        <div class="booking-item">
+          <div class="booking-top">
+            <span>${esc(b.event_date)} • ${esc(b.event_time)}</span>
+            <span class="badge ${b.status==="approved"?"approved":"pending"}">${esc(b.status||"pending")}</span>
+          </div>
+          <div style="margin-top:4px">${esc(b.event_type)} — ${esc(b.location)}</div>
+          ${isAdmin ? `
+            <div style="color:var(--muted);margin-top:4px">${esc(b.client_name)} • ${esc(b.contact)}</div>
+            <input class="admin-note" value="${esc(b.admin_note||"")}" placeholder="Note privée admin..." onchange="saveNote('${b.id}', this.value)" />
+            <div class="admin-actions">
+              <button class="btn-outline" onclick="updateStatus('${b.id}','approved')">Approve</button>
+              <button class="btn-outline" onclick="updateStatus('${b.id}','pending')">Pending</button>
+              <button class="btn-outline" onclick="deleteBooking('${b.id}')">Delete</button>
+            </div>
+          ` : ""}
         </div>
-        <div class="private-note-box">
-          <label>🔒 ${t().noteLbl}</label>
-          <textarea data-note-id="${b.id}" placeholder="${t().notePh}">${savedNote}</textarea>
-          <div class="note-footer"><span class="note-saved" id="noteSaved_${b.id}"></span><button type="button" class="btn-save-note" data-save-note="${b.id}">✎ ${t().saveNote}</button></div>
-        </div>
-      `;
-      div.querySelectorAll("[data-act]").forEach(btn => { btn.onclick = async () => { try { if (btn.dataset.act === "delete") { if (!confirm(t().confirmDel)) return; await deleteBooking(btn.dataset.id); const map = loadAdminNotes(); delete map[btn.dataset.id]; saveAdminNotes(map); } else { await updateBookingStatus(btn.dataset.id, btn.dataset.act); if (btn.dataset.act === "booked") activeFolder = "booked"; if (btn.dataset.act === "pending") activeFolder = "pending"; } await loadBookings(); } catch (e) { console.error(e); showToast("adminToast", t().actionErr, "err"); } }; });
-      div.querySelector("[data-save-note]").onclick = () => { const ta = div.querySelector(`[data-note-id="${b.id}"]`); const map = loadAdminNotes(); const val = ta.value.trim(); if (val) map[b.id] = val; else delete map[b.id]; saveAdminNotes(map); const lbl = document.getElementById(`noteSaved_${b.id}`); lbl.textContent = t().noteSaved; setTimeout(() => { lbl.textContent = ""; }, 1800); renderDateInspector(); };
-      return div;
+      `).join("") || `<div style="color:var(--muted)">—</div>`;
     }
 
-    function renderFolderPanel() {
-      const pendingRows = bookings.filter(b => !isBookedRow(b)), bookedRows = bookings.filter(isBookedRow);
-      document.getElementById("pendingCount").textContent = pendingRows.length; document.getElementById("bookedCount").textContent = bookedRows.length;
-      document.getElementById("tabPending").classList.toggle("active", activeFolder === "pending"); document.getElementById("tabBooked").classList.toggle("active", activeFolder === "booked");
-      const list = activeFolder === "booked" ? bookedRows : pendingRows; const notesMap = loadAdminNotes(); const box = document.getElementById("folderList"); box.innerHTML = "";
-      if (!list.length) { box.innerHTML = `<p style="color:var(--muted); font-size:0.84rem;">${t().noReq}</p>`; return; }
-      list.forEach(b => box.appendChild(buildBookingCard(b, notesMap))); renderDateInspector();
-    }
-
-    document.getElementById("sentModalOkBtn").onclick = () => document.getElementById("sentModal").classList.remove("open");
-    const notesModal = document.getElementById("notesModal");
-    document.getElementById("exportNotesBtn").onclick = () => { document.getElementById("notesModalTitle").textContent = t().exportTitle; const area = document.getElementById("notesJsonArea"); area.value = JSON.stringify(loadAdminNotes(), null, 2); area.readOnly = true; document.getElementById("applyImportNotesBtn").style.display = "none"; notesModal.classList.add("open"); };
-    document.getElementById("importNotesBtn").onclick = () => { document.getElementById("notesModalTitle").textContent = t().importTitle; const area = document.getElementById("notesJsonArea"); area.value = ""; area.readOnly = false; const btn = document.getElementById("applyImportNotesBtn"); btn.textContent = t().importNotes; btn.style.display = "inline-flex"; notesModal.classList.add("open"); };
-    document.getElementById("closeNotesModalBtn").onclick = () => notesModal.classList.remove("open");
-    document.getElementById("applyImportNotesBtn").onclick = () => { try { const parsed = JSON.parse(document.getElementById("notesJsonArea").value); if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("bad"); saveAdminNotes(parsed); notesModal.classList.remove("open"); showToast("adminToast", t().importOk, "ok"); renderFolderPanel(); } catch { showToast("adminToast", t().importErr, "err"); } };
-
-    document.getElementById("tabPending").onclick = () => { activeFolder = "pending"; renderFolderPanel(); };
-    document.getElementById("tabBooked").onclick = () => { activeFolder = "booked"; renderFolderPanel(); };
-    document.getElementById("eventType").onchange = syncOtherEventUI;
-    document.getElementById("placeSelect").onchange = syncOtherPlaceUI;
-    document.getElementById("prevMonthBtn").onclick = () => { current.setMonth(current.getMonth() - 1); renderCalendar(); };
-    document.getElementById("nextMonthBtn").onclick = () => { current.setMonth(current.getMonth() + 1); renderCalendar(); };
-
-    document.getElementById("bookingForm").onsubmit = async e => {
-      e.preventDefault();
-      if (getDateStatus(selectedDate) === "booked") return;
-      const eventType = getResolvedEvent(); if (!eventType) { showToast("toast", t().needOtherEvent, "err"); return; }
-      const place = getResolvedPlace(); if (!place) { showToast("toast", t().needOtherPlace, "err"); return; }
-      const startTime = document.getElementById("startTime").value || "21:00";
-      const summary = `${eventType} • ${startTime} • ${place}`;
-      const btn = document.getElementById("submitBtn"); btn.disabled = true; document.getElementById("submitBtnText").textContent = t().sending;
-      try {
-        await createBooking({ event_date: selectedDate, client_name: document.getElementById("clientName").value.trim(), notes: `${eventType} | ${startTime} | ${place}`, contact: document.getElementById("clientContact").value.trim(), status: "pending" });
-        e.target.reset(); syncOtherEventUI(); syncOtherPlaceUI(); await loadBookings(); openSentPopup(selectedDate, summary);
-      } catch (err) { console.error(err); showToast("toast", t().sentErr, "err"); }
-      finally { document.getElementById("submitBtnText").textContent = t().submit; updateSelectedPanel(); }
-    };
-
-    document.getElementById("waQuickBtn").onclick = () => {
-      if (getDateStatus(selectedDate) === "booked") return;
-      const msg = t().waMsg(selectedDate, document.getElementById("startTime").value || "21:00", getResolvedEvent() || "-", getResolvedPlace() || "-", document.getElementById("clientName").value.trim() || "-", document.getElementById("clientContact").value.trim() || "-");
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
-    };
-
-    document.getElementById("adminBookDateBtn").onclick = async () => { try { await setDateStatusByAdmin(selectedDate, "booked"); showToast("adminToast", t().bookedLbl, "ok"); } catch (e) { console.error(e); showToast("adminToast", t().actionErr, "err"); } };
-    document.getElementById("adminPendingDateBtn").onclick = async () => { try { await setDateStatusByAdmin(selectedDate, "pending"); showToast("adminToast", t().pendingLbl, "ok"); } catch (e) { console.error(e); showToast("adminToast", t().actionErr, "err"); } };
-    document.getElementById("adminFreeDateBtn").onclick = async () => { if (!confirm(t().confirmFree)) return; try { await freeDateByAdmin(selectedDate); showToast("adminToast", t().freeLbl, "ok"); } catch (e) { console.error(e); showToast("adminToast", t().actionErr, "err"); } };
-    document.getElementById("refreshAdminBtn").onclick = loadBookings;
-
-    const modal = document.getElementById("loginModal");
-    document.getElementById("adminToggleBtn").onclick = () => { if (isAdmin) { isAdmin = false; document.getElementById("visitorPanel").style.display = "block"; document.getElementById("adminPanel").style.display = "none"; applyLanguage(); } else { document.getElementById("loginErr").style.display = "none"; document.getElementById("adminPassInput").value = ""; modal.classList.add("open"); } };
-    document.getElementById("cancelLoginBtn").onclick = () => modal.classList.remove("open");
-    document.getElementById("confirmLoginBtn").onclick = () => { if (document.getElementById("adminPassInput").value === ADMIN_PASS) { isAdmin = true; modal.classList.remove("open"); document.getElementById("visitorPanel").style.display = "none"; document.getElementById("adminPanel").style.display = "block"; applyLanguage(); } else { document.getElementById("loginErr").style.display = "block"; } };
-
-    applyLanguage();
     loadBookings();
   </script>
 </body>
