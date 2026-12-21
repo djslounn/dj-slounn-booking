@@ -1401,6 +1401,9 @@
             </button>
           </div>
 
+          <div class="admin-search-wrap" style="margin:12px 0;">
+            <input id="bookingSearchInput" type="search" placeholder="Rechercher : nom, téléphone, date, détails..." aria-label="Rechercher une réservation" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card-2);color:var(--text);">
+          </div>
           <div id="folderList" class="folder-panel"></div>
           <div id="adminToast" class="toast"></div>
           </div>
@@ -1458,20 +1461,16 @@
                 <button type="button" class="btn-action-free" id="freeRangeBtn" style="margin-top:8px;">Libérer (période)</button>
               </div>
               <div class="admin-tool">
-                <h4>Sécurité — 2 codes d'accès</h4>
-                <label for="newAdminPass">Code principal</label>
-                <input id="newAdminPass" type="password" autocomplete="new-password" placeholder="Ex: ONLYDJSLOUNN">
-                <label for="confirmAdminPass">Confirmer le code principal</label>
-                <input id="confirmAdminPass" type="password" autocomplete="new-password" placeholder="Répéter">
-                <button type="button" class="btn-neon-primary" id="changeAdminPassBtn">Enregistrer code principal</button>
-                <label for="newAdminPass2">Code secondaire (optionnel)</label>
-                <input id="newAdminPass2" type="password" autocomplete="new-password" placeholder="2ème code d'accès">
+                <h4>Sécurité — accès Admin</h4>
+                <div class="tool-hint" style="padding:10px;border:1px solid rgba(255,92,168,.25);border-radius:10px;">
+                  <strong>Code principal fixe :</strong> ONLYDJSLOUNN<br>
+                  <span>Ce code ne peut pas être modifié depuis le panneau.</span>
+                </div>
+                <label for="newAdminPass2">Code secondaire modifiable</label>
+                <input id="newAdminPass2" type="password" autocomplete="new-password" placeholder="Nouveau code secondaire">
                 <button type="button" class="btn-outline" id="changeAdminPass2Btn">Enregistrer code secondaire</button>
-                <p class="tool-hint">Les deux codes ouvrent l'admin (demandes). Mémorisés sur ce navigateur.</p>
-                <label for="newSettingsPass">Code 🛡️ Paramètres (séparé)</label>
-                <input id="newSettingsPass" type="password" autocomplete="new-password" placeholder="Ex: SLOUNNSHIELD">
-                <button type="button" class="btn-outline" id="changeSettingsPassBtn">Enregistrer code 🛡️</button>
-                <p class="tool-hint">Ce code déverrouille uniquement le panneau Paramètres, pas l'entrée admin.</p>
+                <p class="tool-hint">Code secondaire initial : DJSLOUNN. Tu peux le changer ou le supprimer (champ vide).</p>
+                <p class="tool-hint">Protection locale : blocage temporaire après plusieurs essais et déconnexion après inactivité.</p>
               </div>
               <div class="admin-tool">
                 <h4>Disponibilité du site</h4>
@@ -1522,22 +1521,6 @@
     </div>
   </div>
 
-  <div id="settingsCodeModal" class="modal-bg">
-    <div class="modal">
-      <h3>🛡️ Accès paramètres</h3>
-      <p style="color:var(--muted);font-size:0.82rem;margin-bottom:12px;line-height:1.45;">Code différent du code admin. Déverrouille le panneau de configuration complet.</p>
-      <div class="form-group">
-        <label for="settingsCodeInput">Code 🛡️</label>
-        <input id="settingsCodeInput" type="password" placeholder="Code paramètres" autocomplete="off" />
-      </div>
-      <div id="settingsCodeErr" style="color:var(--coral); font-size:0.82rem; display:none;">Code incorrect</div>
-      <div class="modal-actions">
-        <button type="button" class="btn-outline" id="cancelSettingsCodeBtn">Annuler</button>
-        <button type="button" class="btn-neon-primary" id="confirmSettingsCodeBtn">Déverrouiller</button>
-      </div>
-    </div>
-  </div>
-
   <div id="loginModal" class="modal-bg">
     <div class="modal">
       <h3 id="loginTitle">Accès Admin</h3>
@@ -1559,7 +1542,7 @@
       <div class="admin-overlay-bar">
         <h2 id="adminOverlayTitle">Admin · Demandes</h2>
         <div class="admin-overlay-actions">
-          <button type="button" class="shield-btn" id="shieldSettingsBtn" title="Paramètres protégés">🛡️ Paramètres</button>
+          <button type="button" class="shield-btn" id="shieldSettingsBtn" title="Afficher / masquer les paramètres">🛡️ Paramètres</button>
           <button type="button" class="btn-outline admin-close-btn" id="adminCloseBtn">Fermer</button>
         </div>
       </div>
@@ -1612,12 +1595,18 @@
   <script>
     const SUPABASE_URL = "https://wujdygkcjkihqypubmid.supabase.co";
     const SUPABASE_KEY = "sb_publishable_vULbsSGONSSO8uXzlfI8CQ_mn35Lp5G";
-    const ADMIN_PASS_KEY = "DJ_SLOUNN_ADMIN_PASSWORD_V2";
-    let ADMIN_PASS = localStorage.getItem(ADMIN_PASS_KEY) || "ONLYDJSLOUNN";
+    // Front-end gate only. Real protection for production requires server-side auth + RLS.
+    const ADMIN_PASS = "ONLYDJSLOUNN";
     const ADMIN_PASS2_KEY = "DJ_SLOUNN_ADMIN_PASSWORD2_V1";
-    let ADMIN_PASS2 = localStorage.getItem(ADMIN_PASS2_KEY) || "";
-    const SETTINGS_PASS_KEY = "DJ_SLOUNN_SETTINGS_CODE_V1";
-    let SETTINGS_PASS = localStorage.getItem(SETTINGS_PASS_KEY) || "SLOUNNSHIELD";
+    let ADMIN_PASS2 = localStorage.getItem(ADMIN_PASS2_KEY) || "DJSLOUNN";
+    if (!localStorage.getItem(ADMIN_PASS2_KEY)) localStorage.setItem(ADMIN_PASS2_KEY, ADMIN_PASS2);
+    const LOGIN_GUARD_KEY = "DJ_SLOUNN_LOGIN_GUARD_V1";
+    const LOGIN_MAX_ATTEMPTS = 5;
+    const LOGIN_LOCK_MS = 60 * 1000;
+    const ADMIN_IDLE_MS = 15 * 60 * 1000;
+    let adminIdleTimer = null;
+    // Paramètres accessibles directement après connexion Admin (aucun code séparé).
+    localStorage.removeItem("DJ_SLOUNN_SETTINGS_CODE_V1");
     let settingsUnlocked = false;
     const SITE_PAUSE_KEY = "DJ_SLOUNN_SITE_PAUSE_V1";
     const WHATSAPP_NUMBER = "21695892454";
@@ -1825,7 +1814,25 @@
       const state = getSitePauseState();
       const screen = document.getElementById("sitePauseScreen");
       const loginIsOpen = document.getElementById("loginModal")?.classList.contains("open");
-      // Never cover the admin login or dashboard with the maintenance screen.
+      // A failed-login cooldown is local to this browser only; it never syncs to Supabase.
+      const localWait = loginWaitMs();
+      if (!isAdmin && localWait > 0) {
+        document.getElementById("loginModal")?.classList.remove("open");
+        screen.style.display = "flex";
+        document.getElementById("pauseMessage").textContent = "Accès temporairement bloqué sur cet appareil.";
+        document.getElementById("pauseTimerWrap").style.display = "block";
+        document.getElementById("pauseDays").textContent = "00";
+        document.getElementById("pauseHours").textContent = "00";
+        document.getElementById("pauseMinutes").textContent = "00";
+        document.getElementById("pauseSeconds").textContent = String(Math.ceil(localWait / 1000)).padStart(2, "0");
+        document.getElementById("pauseCountdown").textContent = "Après 5 codes incorrects, le site est masqué sur cet appareil pendant 60 secondes.";
+        return;
+      }
+      if (!isAdmin && localWait <= 0) {
+        const guard = readLoginGuard();
+        if (guard.lockUntil) clearLoginFailures();
+      }
+      // Never cover the admin login or dashboard with the global maintenance screen.
       if (isAdmin || loginIsOpen) { screen.style.display = "none"; return; }
       if (!state || !state.closed) { screen.style.display = "none"; return; }
       if (state.reopenAt && Date.now() >= state.reopenAt) {
@@ -2269,8 +2276,10 @@
       const pendingRows = bookings.filter(b => !isBookedRow(b)), bookedRows = bookings.filter(isBookedRow);
       document.getElementById("pendingCount").textContent = pendingRows.length; document.getElementById("bookedCount").textContent = bookedRows.length;
       document.getElementById("tabPending").classList.toggle("active", activeFolder === "pending"); document.getElementById("tabBooked").classList.toggle("active", activeFolder === "booked");
-      const list = activeFolder === "booked" ? bookedRows : pendingRows; const notesMap = loadAdminNotes(); const box = document.getElementById("folderList"); box.innerHTML = "";
-      if (!list.length) { box.innerHTML = `<p style="color:var(--muted); font-size:0.84rem;">${t().noReq}</p>`; return; }
+      const query = (document.getElementById("bookingSearchInput")?.value || "").trim().toLocaleLowerCase();
+      const list = (activeFolder === "booked" ? bookedRows : pendingRows).filter(b => !query || [b.event_date, b.client_name, b.contact, b.notes].some(v => String(v || "").toLocaleLowerCase().includes(query)));
+      const notesMap = loadAdminNotes(); const box = document.getElementById("folderList"); box.innerHTML = "";
+      if (!list.length) { box.innerHTML = `<p style="color:var(--muted); font-size:0.84rem;">${query ? "Aucun résultat pour cette recherche." : t().noReq}</p>`; renderDateInspector(); return; }
       list.forEach(b => box.appendChild(buildBookingCard(b, notesMap))); renderDateInspector();
     }
 
@@ -2283,6 +2292,7 @@
 
     document.getElementById("tabPending").onclick = () => { activeFolder = "pending"; renderFolderPanel(); };
     document.getElementById("tabBooked").onclick = () => { activeFolder = "booked"; renderFolderPanel(); };
+    document.getElementById("bookingSearchInput").addEventListener("input", renderFolderPanel);
     document.getElementById("eventType").onchange = syncOtherEventUI;
     document.getElementById("placeSelect").onchange = syncOtherPlaceUI;
     document.getElementById("prevMonthBtn").onclick = () => { current.setMonth(current.getMonth() - 1); renderCalendar(); };
@@ -2328,21 +2338,12 @@
     const modal = document.getElementById("loginModal");
 
     document.getElementById("pauseAdminBtn").onclick = () => {
+      const wait = loginWaitMs();
+      if (wait > 0) return;
       document.getElementById("sitePauseScreen").style.display = "none";
       document.getElementById("loginErr").style.display = "none";
       document.getElementById("adminPassInput").value = "";
       document.getElementById("loginModal").classList.add("open");
-    };
-    document.getElementById("changeAdminPassBtn").onclick = () => {
-      const next = document.getElementById("newAdminPass").value;
-      const confirm = document.getElementById("confirmAdminPass").value;
-      if (next.length < 6) { alert("Le code doit contenir au moins 6 caractères."); return; }
-      if (next !== confirm) { alert("Les deux codes ne correspondent pas."); return; }
-      ADMIN_PASS = next;
-      localStorage.setItem(ADMIN_PASS_KEY, next);
-      document.getElementById("newAdminPass").value = "";
-      document.getElementById("confirmAdminPass").value = "";
-      alert("Code principal enregistré.");
     };
     document.getElementById("changeAdminPass2Btn").onclick = () => {
       const next = (document.getElementById("newAdminPass2").value || "").trim();
@@ -2383,42 +2384,10 @@
         btn.innerHTML = settingsUnlocked ? "🛡️ Paramètres ouverts" : "🛡️ Paramètres";
       }
     }
-    function openSettingsGate() {
-      document.getElementById("settingsCodeErr").style.display = "none";
-      document.getElementById("settingsCodeInput").value = "";
-      document.getElementById("settingsCodeModal").classList.add("open");
-    }
     document.getElementById("shieldSettingsBtn").onclick = () => {
-      if (settingsUnlocked) {
-        setSettingsUnlocked(false);
-        return;
-      }
-      openSettingsGate();
+      setSettingsUnlocked(!settingsUnlocked);
+      if (settingsUnlocked) loadAdminSettingsUI();
     };
-    document.getElementById("cancelSettingsCodeBtn").onclick = () => {
-      document.getElementById("settingsCodeModal").classList.remove("open");
-    };
-    document.getElementById("confirmSettingsCodeBtn").onclick = () => {
-      const v = document.getElementById("settingsCodeInput").value;
-      if (v === SETTINGS_PASS) {
-        document.getElementById("settingsCodeModal").classList.remove("open");
-        setSettingsUnlocked(true);
-        loadAdminSettingsUI();
-      } else {
-        document.getElementById("settingsCodeErr").style.display = "block";
-      }
-    };
-    const changeSettingsBtn = document.getElementById("changeSettingsPassBtn");
-    if (changeSettingsBtn) {
-      changeSettingsBtn.onclick = () => {
-        const next = (document.getElementById("newSettingsPass").value || "").trim();
-        if (next.length < 6) { alert("Le code 🛡️ doit contenir au moins 6 caractères."); return; }
-        SETTINGS_PASS = next;
-        localStorage.setItem(SETTINGS_PASS_KEY, next);
-        document.getElementById("newSettingsPass").value = "";
-        alert("Code 🛡️ paramètres enregistré.");
-      };
-    }
 
     function openAdminOverlay() {
       const panel = document.getElementById("adminPanel");
@@ -2434,6 +2403,7 @@
       overlay.setAttribute("aria-hidden", "false");
       document.body.style.overflow = "hidden";
       setSettingsUnlocked(false);
+      resetAdminIdleTimer();
       loadAdminSettingsUI();
       applyLanguage();
       updateAdminStats();
@@ -2441,6 +2411,8 @@
     }
     function closeAdminOverlay() {
       isAdmin = false;
+      clearTimeout(adminIdleTimer);
+      adminIdleTimer = null;
       const overlay = document.getElementById("adminOverlay");
       overlay.classList.remove("open");
       overlay.setAttribute("aria-hidden", "true");
@@ -2453,12 +2425,39 @@
       refreshSitePause();
       renderCalendar();
     }
+    function readLoginGuard() {
+      try { return JSON.parse(localStorage.getItem(LOGIN_GUARD_KEY) || "{}"); }
+      catch { return {}; }
+    }
+    function loginWaitMs() {
+      const g = readLoginGuard();
+      return Math.max(0, Number(g.lockUntil || 0) - Date.now());
+    }
+    function recordLoginFailure() {
+      const g = readLoginGuard();
+      const attempts = (Number(g.attempts) || 0) + 1;
+      const lockUntil = attempts >= LOGIN_MAX_ATTEMPTS ? Date.now() + LOGIN_LOCK_MS : 0;
+      localStorage.setItem(LOGIN_GUARD_KEY, JSON.stringify({ attempts: lockUntil ? 0 : attempts, lockUntil }));
+      return lockUntil ? LOGIN_LOCK_MS : 0;
+    }
+    function clearLoginFailures() { localStorage.removeItem(LOGIN_GUARD_KEY); }
     function checkAdminCode(value) {
       const v = String(value || "");
-      if (v === ADMIN_PASS) return true;
-      if (ADMIN_PASS2 && v === ADMIN_PASS2) return true;
-      return false;
+      return v === ADMIN_PASS || (ADMIN_PASS2 && v === ADMIN_PASS2);
     }
+    function resetAdminIdleTimer() {
+      if (!isAdmin) return;
+      clearTimeout(adminIdleTimer);
+      adminIdleTimer = setTimeout(() => {
+        if (isAdmin) {
+          closeAdminOverlay();
+          showToast("adminToast", "Session terminée après 15 minutes d'inactivité.", "err");
+        }
+      }, ADMIN_IDLE_MS);
+    }
+    ["pointerdown", "keydown", "touchstart", "mousemove"].forEach(evt => {
+      document.addEventListener(evt, () => { if (isAdmin) resetAdminIdleTimer(); }, { passive: true });
+    });
     document.getElementById("adminToggleBtn").onclick = () => {
       if (isAdmin) {
         closeAdminOverlay();
@@ -2471,13 +2470,26 @@
     };
     document.getElementById("cancelLoginBtn").onclick = () => { modal.classList.remove("open"); refreshSitePause(); };
     document.getElementById("confirmLoginBtn").onclick = () => {
+      const wait = loginWaitMs();
+      if (wait > 0) {
+        document.getElementById("loginErr").textContent = `Trop de tentatives. Réessaie dans ${Math.ceil(wait / 1000)} secondes.`;
+        document.getElementById("loginErr").style.display = "block";
+        return;
+      }
       if (checkAdminCode(document.getElementById("adminPassInput").value)) {
+        clearLoginFailures();
         isAdmin = true;
         modal.classList.remove("open");
         openAdminOverlay();
       } else {
-        document.getElementById("loginErr").style.display = "block";
-        refreshSitePause();
+        const cooldown = recordLoginFailure();
+        if (cooldown) {
+          modal.classList.remove("open");
+          refreshSitePause();
+        } else {
+          document.getElementById("loginErr").textContent = "Code incorrect. Vérifie et réessaie.";
+          document.getElementById("loginErr").style.display = "block";
+        }
       }
     };
     document.getElementById("adminCloseBtn").onclick = () => closeAdminOverlay();
