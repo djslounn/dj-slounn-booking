@@ -7,8 +7,8 @@
   <style>
     :root{
       --bg:#070611;
-      --card:rgba(20,17,38,0.82);
-      --card-2:rgba(32,27,60,0.9);
+      --card:rgba(20,17,38,0.84);
+      --card-2:rgba(32,27,60,0.92);
       --border:rgba(196,181,253,0.22);
       --text:#f5f3ff;
       --muted:#b7b1d4;
@@ -16,12 +16,11 @@
       --accent-2:#38bdf8;
       --ok:#22c55e;
       --warn:#f59e0b;
-      --err:#ef4444;
     }
     *{box-sizing:border-box;margin:0;padding:0}
     body{
       font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-      background:radial-gradient(circle at 20% 0%,rgba(168,85,247,.25),transparent 45%),
+      background:radial-gradient(circle at 20% 0%,rgba(168,85,247,.24),transparent 45%),
                  radial-gradient(circle at 85% 15%,rgba(56,189,248,.18),transparent 45%),
                  var(--bg);
       color:var(--text);
@@ -44,7 +43,7 @@
       padding:6px 10px;border-radius:10px;font-size:.78rem;font-weight:700;cursor:pointer;
     }
     .lang-btn.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-    .hero{
+    .hero,.card{
       background:var(--card);border:1px solid var(--border);border-radius:20px;
       padding:16px;margin-bottom:14px;
     }
@@ -56,25 +55,6 @@
       text-decoration:none;color:var(--text);background:var(--card-2);
       border:1px solid var(--border);padding:7px 12px;border-radius:999px;
       font-size:.82rem;font-weight:700;
-    }
-    .gif-strip{
-      display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-      gap:10px;margin-top:12px;
-    }
-    .gif-thumb{
-      position:relative;height:118px;border-radius:14px;overflow:hidden;
-      border:1px solid var(--border);background:var(--card-2);cursor:pointer;padding:0;
-    }
-    .gif-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-    .gif-tag{
-      position:absolute;bottom:8px;inset-inline-start:8px;
-      padding:2px 8px;border-radius:999px;font-size:.68rem;font-weight:800;
-      background:rgba(7,6,17,.75);border:1px solid rgba(196,181,253,.45);
-      color:#f5f3ff;backdrop-filter:blur(6px);
-    }
-    .card{
-      background:var(--card);border:1px solid var(--border);border-radius:20px;
-      padding:16px;margin-bottom:14px;
     }
     .field{margin-bottom:12px}
     .field label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:700}
@@ -92,33 +72,66 @@
     }
     .btn-outline{
       background:transparent;color:var(--text);border:1px solid var(--border);
-      padding:10px 14px;border-radius:12px;font-weight:700;cursor:pointer;
+      padding:9px 12px;border-radius:12px;font-weight:700;cursor:pointer;font-size:.84rem;
     }
     .status{margin-top:10px;font-size:.88rem;min-height:20px}
     .bookings-list{display:flex;flex-direction:column;gap:10px;margin-top:10px}
-    .booking-item{
-      background:var(--card-2);border:1px solid var(--border);border-radius:14px;
-      padding:12px;font-size:.88rem;
-    }
+    .booking-item{background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:12px;font-size:.88rem}
     .booking-top{display:flex;justify-content:space-between;gap:8px;font-weight:800}
     .badge{padding:2px 8px;border-radius:999px;font-size:.72rem}
     .badge.pending{background:rgba(245,158,11,.2);color:#fcd34d}
     .badge.approved{background:rgba(34,197,94,.2);color:#86efac}
-    .modal-bg{
-      position:fixed;inset:0;background:rgba(0,0,0,.75);
-      display:none;align-items:center;justify-content:center;padding:16px;z-index:50;
+    .admin-panel{
+      display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);
     }
-    .modal-bg.open{display:flex}
-    .modal{
-      width:100%;max-width:420px;background:#141126;border:1px solid var(--border);
-      border-radius:18px;padding:18px;
-    }
-    .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+    .admin-panel.open{display:block}
     .admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
     .admin-note{width:100%;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bg);color:var(--text);border:1px solid var(--border)}
+
+    /* Maintenance Overlay */
+    .lock-screen{
+      position:fixed;inset:0;z-index:80;display:none;
+      align-items:center;justify-content:center;padding:18px;
+      background:radial-gradient(circle at 50% 20%,rgba(168,85,247,.25),transparent 55%),#070611;
+    }
+    .lock-screen.open{display:flex}
+    .lock-box{
+      width:100%;max-width:440px;text-align:center;
+      background:var(--card);border:1px solid var(--border);border-radius:24px;padding:24px;
+    }
+    .countdown{
+      display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0;
+    }
+    .cd-cell{background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:10px 6px}
+    .cd-num{font-size:1.3rem;font-weight:900;color:var(--accent-2)}
+    .cd-lbl{font-size:.72rem;color:var(--muted)}
+
+    .modal-bg{
+      position:fixed;inset:0;background:rgba(0,0,0,.75);
+      display:none;align-items:center;justify-content:center;padding:16px;z-index:90;
+    }
+    .modal-bg.open{display:flex}
+    .modal{width:100%;max-width:420px;background:#141126;border:1px solid var(--border);border-radius:18px;padding:18px}
+    .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
   </style>
 </head>
 <body>
+  <!-- Maintenance / Countdown Screen -->
+  <div id="lockScreen" class="lock-screen">
+    <div class="lock-box">
+      <div class="brand" style="margin-bottom:8px">DJ <span>SLOUNN</span></div>
+      <h2 id="lockTitle" style="font-size:1.35rem;font-weight:900">Back soon</h2>
+      <p id="lockMsg" style="color:var(--muted);font-size:.9rem;margin-top:6px">Site en maintenance temporaire.</p>
+      <div id="countdownBox" class="countdown" style="display:none">
+        <div class="cd-cell"><div class="cd-num" id="cdDays">00</div><div class="cd-lbl">J</div></div>
+        <div class="cd-cell"><div class="cd-num" id="cdHours">00</div><div class="cd-lbl">H</div></div>
+        <div class="cd-cell"><div class="cd-num" id="cdMins">00</div><div class="cd-lbl">M</div></div>
+        <div class="cd-cell"><div class="cd-num" id="cdSecs">00</div><div class="cd-lbl">S</div></div>
+      </div>
+      <button class="btn-outline" style="width:100%" onclick="openAdminModal()">Admin Unlock</button>
+    </div>
+  </div>
+
   <div class="app">
     <header>
       <div class="brand">DJ <span>SLOUNN</span></div>
@@ -140,17 +153,6 @@
       <div class="contact-links">
         <a class="chip" href="https://wa.me/21695892454" target="_blank" rel="noopener">WhatsApp +216 95 892 454</a>
         <a class="chip" href="https://instagram.com/dj_slounn" target="_blank" rel="noopener">IG @dj_slounn</a>
-      </div>
-
-      <div class="gif-strip">
-        <button type="button" class="gif-thumb" onclick="openGifPreview('assets/gif1.gif', 'DJ SLOUNN • Vibe 01')">
-          <img src="assets/gif1.gif" alt="DJ SLOUNN GIF 1" loading="lazy" />
-          <span class="gif-tag">GIF 01</span>
-        </button>
-        <button type="button" class="gif-thumb" onclick="openGifPreview('assets/gif2.gif', 'DJ SLOUNN • Vibe 02')">
-          <img src="assets/gif2.gif" alt="DJ SLOUNN GIF 2" loading="lazy" />
-          <span class="gif-tag">GIF 02</span>
-        </button>
       </div>
     </section>
 
@@ -195,22 +197,37 @@
           <button class="btn-outline" onclick="logoutAdmin()">Logout</button>
         </div>
       </div>
+
+      <!-- Admin Settings: Password + Lock / Countdown -->
+      <div class="admin-panel" id="adminPanel">
+        <h3 style="font-size:.92rem;margin-bottom:8px">🔐 Changer mot de passe Admin</h3>
+        <div class="grid-2">
+          <input class="input" type="password" id="newPassInput" placeholder="Nouveau mot de passe" />
+          <button class="btn-outline" onclick="changeAdminPass()">Sauvegarder MDP</button>
+        </div>
+        <div class="status" id="passStatus"></div>
+
+        <h3 style="font-size:.92rem;margin:14px 0 8px">⏳ Verrouiller le site / Chronomètre</h3>
+        <div class="field">
+          <label>Message (ex: Back soon)</label>
+          <input class="input" id="lockMsgInput" placeholder="Back soon" />
+        </div>
+        <div class="field">
+          <label>Date & heure de réouverture (optionnel)</label>
+          <input class="input" type="datetime-local" id="lockUntilInput" />
+        </div>
+        <div class="admin-actions">
+          <button class="btn-outline" onclick="activateLock()">Activer Lock</button>
+          <button class="btn-outline" onclick="disableLock()">Déverrouiller</button>
+        </div>
+        <div class="status" id="lockStatus"></div>
+      </div>
+
       <div class="bookings-list" id="bookingsList"></div>
     </section>
   </div>
 
-  <!-- GIF Preview Modal -->
-  <div id="gifModal" class="modal-bg" onclick="if(event.target===this)closeGifPreview()">
-    <div class="modal" style="max-width:460px;padding:16px;">
-      <h3 id="gifModalTitle" style="margin-bottom:10px;">DJ SLOUNN</h3>
-      <img id="gifModalImg" src="" alt="" style="width:100%;max-height:65vh;object-fit:contain;border-radius:14px;display:block;" />
-      <div class="modal-actions">
-        <button type="button" class="btn-outline" onclick="closeGifPreview()" id="t_close_gif">Fermer</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Admin Modal -->
+  <!-- Admin Login Modal -->
   <div id="adminModal" class="modal-bg" onclick="if(event.target===this)closeAdminModal()">
     <div class="modal">
       <h3 style="margin-bottom:10px">Admin Login</h3>
@@ -226,17 +243,88 @@
   <script>
     const SUPABASE_URL = "https://wujdygkcjkihqypubmid.supabase.co";
     const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
-    const ADMIN_PASS = "3ASBALIK";
+    const DEFAULT_ADMIN_PASS = "3ASBALIK";
 
     const I18N = {
-      fr:{title:"Booking DJ SLOUNN",sub:"Clubs • Events • Private Parties • Tunisia",admin:"Admin",submit:"Envoyer la demande",bookings:"Réservations",close:"Fermer",sent:"Demande envoyée !",err:"Erreur d'envoi."},
-      en:{title:"DJ SLOUNN Booking",sub:"Clubs • Events • Private Parties • Tunisia",admin:"Admin",submit:"Send Request",bookings:"Bookings",close:"Close",sent:"Request sent!",err:"Failed to send."},
-      ar:{title:"حجز DJ SLOUNN",sub:"نوادي • حفلات • مناسبات • تونس",admin:"إدارة",submit:"إرسال الطلب",bookings:"الحجوزات",close:"إغلاق",sent:"تم إرسال الطلب!",err:"حدث خطأ."}
+      fr:{title:"Booking DJ SLOUNN",sub:"Clubs • Events • Private Parties • Tunisia",admin:"Admin",submit:"Envoyer la demande",bookings:"Réservations",sent:"Demande envoyée !"},
+      en:{title:"DJ SLOUNN Booking",sub:"Clubs • Events • Private Parties • Tunisia",admin:"Admin",submit:"Send Request",bookings:"Bookings",sent:"Request sent!"},
+      ar:{title:"حجز DJ SLOUNN",sub:"نوادي • حفلات • مناسبات • تونس",admin:"إدارة",submit:"إرسال الطلب",bookings:"الحجوزات",sent:"تم إرسال الطلب!"}
     };
 
     let currentLang = "fr";
     let isAdmin = false;
     let bookingsCache = [];
+    let cdTimer = null;
+
+    async function sha256(str){
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+    }
+
+    async function getAdminHash(){
+      const saved = localStorage.getItem("slounn_admin_hash");
+      return saved || sha256(DEFAULT_ADMIN_PASS);
+    }
+
+    async function changeAdminPass(){
+      const val = newPassInput.value.trim();
+      if(val.length < 4){ passStatus.textContent = "4 caractères minimum."; return; }
+      localStorage.setItem("slounn_admin_hash", await sha256(val));
+      newPassInput.value = "";
+      passStatus.textContent = "Mot de passe mis à jour (sur ce navigateur).";
+    }
+
+    function getLockState(){
+      try{ return JSON.parse(localStorage.getItem("slounn_lock") || "null"); }
+      catch{ return null; }
+    }
+
+    function activateLock(){
+      const msg = lockMsgInput.value.trim() || "Back soon";
+      const until = lockUntilInput.value ? new Date(lockUntilInput.value).toISOString() : null;
+      localStorage.setItem("slounn_lock", JSON.stringify({enabled:true, msg, until}));
+      lockStatus.textContent = "Site verrouillé.";
+      applyLockState();
+    }
+
+    function disableLock(){
+      localStorage.removeItem("slounn_lock");
+      lockStatus.textContent = "Site déverrouillé.";
+      applyLockState();
+    }
+
+    function applyLockState(){
+      clearInterval(cdTimer);
+      const state = getLockState();
+      if(!state || !state.enabled || isAdmin){
+        lockScreen.classList.remove("open");
+        return;
+      }
+      if(state.until){
+        const target = new Date(state.until).getTime();
+        if(Date.now() >= target){
+          localStorage.removeItem("slounn_lock");
+          lockScreen.classList.remove("open");
+          return;
+        }
+        countdownBox.style.display = "grid";
+        const tick = ()=>{
+          const diff = Math.max(0, target - Date.now());
+          if(diff === 0){ disableLock(); return; }
+          const s = Math.floor(diff/1000);
+          cdDays.textContent = String(Math.floor(s/86400)).padStart(2,"0");
+          cdHours.textContent = String(Math.floor((s%86400)/3600)).padStart(2,"0");
+          cdMins.textContent = String(Math.floor((s%3600)/60)).padStart(2,"0");
+          cdSecs.textContent = String(s%60).padStart(2,"0");
+        };
+        tick();
+        cdTimer = setInterval(tick, 1000);
+      } else {
+        countdownBox.style.display = "none";
+      }
+      lockTitle.textContent = state.msg || "Back soon";
+      lockScreen.classList.add("open");
+    }
 
     function setLang(lang){
       currentLang = lang;
@@ -249,35 +337,41 @@
       t_admin_btn.textContent = d.admin;
       t_submit.textContent = d.submit;
       t_bookings.textContent = d.bookings;
-      t_close_gif.textContent = d.close;
       renderBookings();
-    }
-
-    function openGifPreview(src, title){
-      gifModalTitle.textContent = title;
-      gifModalImg.src = src;
-      gifModal.classList.add("open");
-    }
-    function closeGifPreview(){
-      gifModal.classList.remove("open");
-      gifModalImg.src = "";
     }
 
     function openAdminModal(){ adminErr.textContent=""; adminPassInput.value=""; adminModal.classList.add("open"); }
     function closeAdminModal(){ adminModal.classList.remove("open"); }
-    function loginAdmin(){
-      if(adminPassInput.value === ADMIN_PASS){
+
+    async function loginAdmin(){
+      const inputHash = await sha256(adminPassInput.value);
+      const expected = await getAdminHash();
+      if(inputHash === expected){
         isAdmin = true;
         adminControls.style.display = "flex";
+        adminPanel.classList.add("open");
+        const state = getLockState();
+        if(state){
+          lockMsgInput.value = state.msg || "Back soon";
+          if(state.until){
+            const dt = new Date(state.until);
+            dt.setMinutes(dt.getMinutes() - dt.getTimezoneOffset());
+            lockUntilInput.value = dt.toISOString().slice(0,16);
+          }
+        }
         closeAdminModal();
+        applyLockState();
         renderBookings();
       } else {
         adminErr.textContent = "Mot de passe incorrect.";
       }
     }
+
     function logoutAdmin(){
       isAdmin = false;
       adminControls.style.display = "none";
+      adminPanel.classList.remove("open");
+      applyLockState();
       renderBookings();
     }
 
@@ -319,18 +413,15 @@
       };
       try{
         await sb("bookings", {method:"POST", body:JSON.stringify(payload)});
-        formStatus.textContent = I18N[currentLang].sent;
-        e.target.reset();
-        await loadBookings();
       }catch{
         const local = JSON.parse(localStorage.getItem("slounn_bookings") || "[]");
         payload.id = Date.now();
         local.unshift(payload);
         localStorage.setItem("slounn_bookings", JSON.stringify(local));
-        formStatus.textContent = I18N[currentLang].sent;
-        e.target.reset();
-        await loadBookings();
       }
+      formStatus.textContent = I18N[currentLang].sent;
+      e.target.reset();
+      await loadBookings();
     }
 
     async function updateStatus(id, status){
@@ -397,6 +488,7 @@
       `).join("") || `<div style="color:var(--muted)">—</div>`;
     }
 
+    applyLockState();
     loadBookings();
   </script>
 </body>
