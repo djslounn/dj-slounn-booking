@@ -1228,7 +1228,7 @@
         <button type="button" class="lang-chip" data-lang="ar" onclick="setLang('ar')">العربية</button>
       </div>
       <div class="hero-actions">
-        <button type="button" id="adminToggleBtn" class="btn-outline">Connexion Admin</button>
+        <button type="button" id="adminToggleBtn" class="btn-outline" aria-label="Admin" title="Admin"><svg viewBox="0 0 24 24" aria-hidden="true" class="admin-user-icon"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6"/></svg></button>
         <span id="syncText" class="live-pill">En direct • 0</span>
       </div>
     </section>
@@ -1245,7 +1245,7 @@
           </div>
         </div>
       </div>
-      <div class="glass-card">
+            <div class="glass-card">
         <div class="calendar-tools">
           <div><span class="eyebrow">BOOKING CALENDAR</span><p id="calendarFilterHint">Affichez uniquement les dates disponibles</p></div>
           <button type="button" id="freeDaysFilterBtn" class="free-filter-btn" aria-pressed="false"><span>✦</span> <span id="freeDaysFilterLabel">FREE DAYS</span></button>
@@ -1367,6 +1367,22 @@
               <button type="button" class="btn-action-free" id="adminFreeDateBtn">Libérer (Libre)</button>
             </div>
             <div id="adminDateInspector" style="margin-top:9px; font-size:0.8rem; color:var(--muted);"></div>
+            <div class="admin-direct-box" style="margin-top:12px; padding-top:12px; border-top:1px dashed rgba(255,255,255,0.14);">
+              <strong style="display:block; margin-bottom:8px; color:#ff9ac9; font-size:0.85rem;">➕ Réservation Admin rapide (num / lien / détails)</strong>
+              <div class="form-row-2">
+                <div class="form-group"><label for="admClientName">Nom</label><input id="admClientName" type="text" placeholder="Client / VIP"></div>
+                <div class="form-group"><label for="admTime">Heure</label><input id="admTime" type="time" value="21:00"></div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group"><label for="admEvent">Event</label><input id="admEvent" type="text" placeholder="Soirée BAC, Gala..."></div>
+                <div class="form-group"><label for="admPlace">Lieu</label><input id="admPlace" type="text" placeholder="Sousse, Lamta..."></div>
+              </div>
+              <div class="form-group"><label for="admContact">Numéro ou Lien (IG / WA / Maps)</label><input id="admContact" type="text" placeholder="+216 ... ou https://..."></div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-neon-primary" id="admCreateBookedBtn" style="flex:1;">Enregistrer Réservé</button>
+                <button type="button" class="btn-outline" id="admCreatePendingBtn" style="flex:1;">En attente</button>
+              </div>
+            </div>
           </div>
 
           <div class="utility-row">
@@ -2111,7 +2127,7 @@
       document.getElementById("closeNotesModalBtn").textContent = tr.close;
       document.getElementById("confirmLoginBtn").textContent = tr.login;
       document.getElementById("modeBadge").textContent = isAdmin ? tr.adminBadge : tr.visitorBadge;
-      document.getElementById("adminToggleBtn").innerHTML = isAdmin ? `↪ <span>${tr.adminLogout}</span>` : `<svg viewBox="0 0 24 24" aria-hidden="true" class="admin-user-icon"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6"/></svg><span>${tr.adminLogin}</span>`;
+      document.getElementById("adminToggleBtn").innerHTML = isAdmin ? `↪ <span>${tr.adminLogout}</span>` : `<svg viewBox="0 0 24 24" aria-hidden="true" class="admin-user-icon"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6"/></svg>`;
       document.getElementById("pendingBlocksFreeDay").checked = pendingBlocksFreeDay;
       document.getElementById("weekdays").innerHTML = tr.weekdays.map(d => `<div>${d}</div>`).join("");
       updateSyncText(); renderCalendar(); updateSelectedPanel();
@@ -2216,6 +2232,7 @@
         <div class="req-actions">
           ${!isBookedRow(b) ? `<button type="button" class="btn-success" data-act="booked" data-id="${b.id}">✓ ${t().approve}</button>` : ""}
           ${!isBookedRow(b) ? `<button type="button" class="btn-outline" data-act="rejected" data-id="${b.id}">✕ ${t().reject}</button>` : `<button type="button" class="btn-action-pending" style="width:auto;padding:6px 11px;" data-act="pending" data-id="${b.id}">${t().pendingDate}</button>`}
+          <button type="button" class="btn-outline" data-edit="${b.id}">✏️ Num / Lien</button>
           <button type="button" class="btn-danger" data-act="delete" data-id="${b.id}">🗑 ${t().del}</button>
         </div>
         <div class="private-note-box">
@@ -2226,6 +2243,25 @@
       `;
       div.querySelectorAll("[data-act]").forEach(btn => { btn.onclick = async () => { try { if (btn.dataset.act === "delete") { if (!confirm(t().confirmDel)) return; await deleteBooking(btn.dataset.id); const map = loadAdminNotes(); delete map[btn.dataset.id]; saveAdminNotes(map); } else { await updateBookingStatus(btn.dataset.id, btn.dataset.act); if (btn.dataset.act === "booked") activeFolder = "booked"; if (btn.dataset.act === "pending") activeFolder = "pending"; } await loadBookings(); } catch (e) { console.error(e); showToast("adminToast", t().actionErr, "err"); } }; });
       div.querySelector("[data-save-note]").onclick = () => { const ta = div.querySelector(`[data-note-id="${b.id}"]`); const map = loadAdminNotes(); const val = ta.value.trim(); if (val) map[b.id] = val; else delete map[b.id]; saveAdminNotes(map); const lbl = document.getElementById(`noteSaved_${b.id}`); lbl.textContent = t().noteSaved; setTimeout(() => { lbl.textContent = ""; }, 1800); renderDateInspector(); };
+      const editBtn = div.querySelector("[data-edit]");
+      if (editBtn) {
+        editBtn.onclick = async () => {
+          const newContact = prompt("Numéro ou Lien (IG / WA / Maps):", b.contact || "");
+          if (newContact === null) return;
+          const newNotes = prompt("Détails (Event / Heure / Lieu):", b.notes || "");
+          if (newNotes === null) return;
+          try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/bookings?id=eq.${b.id}`, {
+              method: "PATCH",
+              headers: { ...HEADERS, "Prefer": "return=representation" },
+              body: JSON.stringify({ contact: newContact.trim(), notes: newNotes.trim() })
+            });
+            if (!res.ok) throw new Error(await res.text());
+            await loadBookings();
+            showToast("adminToast", "Num / Lien mis à jour", "ok");
+          } catch (e) { console.error(e); showToast("adminToast", t().actionErr, "err"); }
+        };
+      }
       return div;
     }
 
@@ -2542,6 +2578,29 @@
 
     // patch pendingBlocks handler already exists; ensure UI load on admin login
 
+    async function adminQuickCreate(status) {
+      const name = (document.getElementById("admClientName")?.value || "").trim() || "DJ SLOUNN (Admin)";
+      const time = document.getElementById("admTime")?.value || "21:00";
+      const ev = (document.getElementById("admEvent")?.value || "").trim() || "Event";
+      const pl = (document.getElementById("admPlace")?.value || "").trim() || "Tunisie";
+      const contact = (document.getElementById("admContact")?.value || "").trim() || whatsappNumber;
+      try {
+        await createBooking({
+          event_date: selectedDate,
+          client_name: name,
+          contact,
+          notes: `${ev} | ${time} | ${pl}`,
+          status
+        });
+        if (status === "booked") activeFolder = "booked";
+        await loadBookings();
+        showToast("adminToast", status === "booked" ? "Réservation ajoutée" : "Ajouté en attente", "ok");
+      } catch (e) { console.error(e); showToast("adminToast", t().actionErr, "err"); }
+    }
+    const admBookedBtn = document.getElementById("admCreateBookedBtn");
+    const admPendingBtn = document.getElementById("admCreatePendingBtn");
+    if (admBookedBtn) admBookedBtn.onclick = () => adminQuickCreate("booked");
+    if (admPendingBtn) admPendingBtn.onclick = () => adminQuickCreate("pending");
     bindAdminExtras();
     loadAdminSettingsUI();
     applyLanguage();
