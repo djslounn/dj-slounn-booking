@@ -128,8 +128,7 @@
       background: rgba(20, 184, 166, 0.14); border: 1px solid rgba(45, 212, 191, 0.45); color: #5eead4;
     }
 
-    .grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
-    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .grid { display: flex; flex-direction: column; gap: 18px; }
 
     .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .cal-header h2 { font-size: 1.18rem; font-weight: 700; }
@@ -490,7 +489,7 @@
     .lang-chip { border-radius: 11px; transition: .2s ease; }
     .lang-chip:hover { border-color: rgba(221,208,255,.65); color: white; }
     .live-pill { margin-inline-start: auto; letter-spacing: .02em; }
-    .grid { gap: 18px; align-items: start; }
+    .grid { gap: 18px; }
     .cal-header { margin-bottom: 18px; }
     .cal-header h2, .panel-title { letter-spacing: -.025em; }
     .cal-nav button { width: 42px; height: 40px; font-size: 1.2rem; }
@@ -1479,7 +1478,7 @@
                 <p class="tool-hint" id="siteStateHint">Site actuellement ouvert.</p>
               </div>
             </div>
-            <p class="local-warning">Important : ces réglages sont enregistrés sur cet appareil/navigateur. Pour fermer le site à tous les visiteurs, il faudra connecter ce contrôle à une configuration sécurisée côté serveur.</p>
+            <p class="local-warning">Pause / Chronomètre : synchronisé sur tous les téléphones &amp; PC via Supabase (table <code>site_settings</code>), avec repli local si hors-ligne. Les préférences d'affichage restent sur ce navigateur.</p>
           </section>
           </div>
         </div>
@@ -1761,8 +1760,50 @@
     let whatsappNumber = localStorage.getItem(WA_KEY) || WHATSAPP_NUMBER;
 
 
+    let remotePauseCache = null;
     function getSitePauseState() {
-      try { return JSON.parse(localStorage.getItem(SITE_PAUSE_KEY) || "null"); } catch { return null; }
+      try {
+        const local = JSON.parse(localStorage.getItem(SITE_PAUSE_KEY) || "null");
+        if (remotePauseCache !== null) return remotePauseCache;
+        return local;
+      } catch { return remotePauseCache; }
+    }
+    async function syncSitePauseRemote(stateOrNull) {
+      // Try syncing to Supabase `site_settings` table (id='main') so all phones & PCs see it
+      try {
+        if (stateOrNull === null) {
+          await fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.main`, {
+            method: "DELETE",
+            headers: HEADERS
+          });
+          remotePauseCache = null;
+        } else {
+          const payload = { id: "main", value: JSON.stringify(stateOrNull) };
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/site_settings?on_conflict=id`, {
+            method: "POST",
+            headers: { ...HEADERS, "Prefer": "resolution=merge-duplicates,return=representation" },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) remotePauseCache = stateOrNull;
+        }
+      } catch (_) {}
+    }
+    async function loadSitePauseRemote() {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.main&select=value`, { headers: HEADERS });
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length && rows[0].value) {
+          const parsed = JSON.parse(rows[0].value);
+          remotePauseCache = parsed;
+          localStorage.setItem(SITE_PAUSE_KEY, JSON.stringify(parsed));
+        } else {
+          remotePauseCache = null;
+          localStorage.removeItem(SITE_PAUSE_KEY);
+        }
+        refreshSitePause();
+        updateSiteStateHint();
+      } catch (_) {}
     }
     function refreshSitePause() {
       const state = getSitePauseState();
@@ -2280,12 +2321,16 @@
       const hours = Number(document.getElementById("reopenAfter").value || 0);
       const message = document.getElementById("closeSiteMessage").value.trim() || "Back soon — DJ SLOUNN revient très vite.";
       const state = { closed: true, message, reopenAt: hours ? Date.now() + hours * 3600000 : null };
+      remotePauseCache = state;
       localStorage.setItem(SITE_PAUSE_KEY, JSON.stringify(state));
+      syncSitePauseRemote(state);
       updateSiteStateHint();
       refreshSitePause();
     };
     document.getElementById("openSiteBtn").onclick = () => {
+      remotePauseCache = null;
       localStorage.removeItem(SITE_PAUSE_KEY);
+      syncSitePauseRemote(null);
       updateSiteStateHint();
       refreshSitePause();
     };
@@ -2502,6 +2547,8 @@
     applyLanguage();
     updateSiteStateHint();
     refreshSitePause();
+    loadSitePauseRemote();
+    setInterval(loadSitePauseRemote, 15000);
     setInterval(refreshSitePause, 1000);
     setInterval(updateNextFreeCountdown, 1000);
     loadBookings();
